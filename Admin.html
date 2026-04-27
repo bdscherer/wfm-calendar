@@ -1,0 +1,2402 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root{
+      --bg:var(--ds-bg);
+      --card:var(--ds-surface);
+      --ink:var(--ds-ink);
+      --muted:var(--ds-muted);
+      --line:var(--ds-line);
+      --accent:var(--ds-brand);
+      --accent-soft:var(--ds-brand-soft);
+      --shadow:var(--ds-shadow-2);
+    }
+    *{box-sizing:border-box}
+    body.enterprise-page{margin:0;color:var(--ink)}
+    .wrap{max-width:1480px;margin:0 auto;padding:18px}
+    .shell{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+    .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+    .head h1{margin:0;font-size:34px}
+    .meta{color:var(--muted);font-size:14px;line-height:1.35;text-align:right}
+    .meta strong{color:var(--accent)}
+    .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line);background:#f8fbff}
+    .bar .btn{
+      border:1px solid var(--line-strong);
+      background:#fff;
+      color:var(--ink);
+      border-radius:10px;
+      padding:8px 12px;
+      cursor:pointer;
+      font-weight:700;
+      font-size:14px;
+    }
+    .bar .btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+    .menu-group{position:relative;display:inline-flex}
+    .bar select,
+    .bar .context-input{
+      border:1px solid var(--line-strong);
+      border-radius:10px;
+      background:#fff;
+      padding:8px 10px;
+      min-width:220px;
+    }
+    .bar .context-input{
+      width:192px;
+      min-width:176px;
+    }
+    .hint{color:var(--muted);font-size:13px;padding:0 16px 10px}
+    .body{height:calc(100vh - 220px);min-height:560px}
+    .panel{height:100%;display:none}
+    .panel.active{display:block}
+    iframe{width:100%;height:100%;border:none;background:#fff}
+    .portal-shell{height:100%;display:flex;flex-direction:column}
+    .portal-status{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:10px 12px;
+      border-bottom:1px solid var(--line);
+      color:var(--muted);
+      font-size:13px;
+    }
+    .portal-fallback{
+      display:none;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+    .portal-fallback button{
+      border:1px solid var(--line-strong);
+      background:#fff;
+      color:var(--ink);
+      border-radius:8px;
+      padding:6px 10px;
+      cursor:pointer;
+      font-weight:600;
+      font-size:13px;
+    }
+    .portal-frame-wrap{flex:1;min-height:0}
+    .dash{padding:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .card{border:1px solid var(--line);border-radius:10px;background:#fff;padding:12px}
+    .card .k{font-size:12px;color:#64748b;text-transform:uppercase;letter-spacing:.03em}
+    .card .v{font-size:26px;font-weight:800}
+    .admin-ops-grid{padding:0 16px 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .health-list,.activity-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+    .health-item,.activity-item{
+      border:1px solid #e2e8f0;
+      border-radius:8px;
+      background:#f8fafc;
+      padding:8px;
+      font-size:13px;
+      color:#334155;
+    }
+    .activity-item .time{font-size:11px;color:#64748b}
+    .error{padding:10px 16px;color:#b42318;font-weight:700}
+    .config-wrap{padding:14px;height:100%;display:flex;flex-direction:column;gap:10px}
+    .config-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    .config-head-main{display:flex;flex-direction:column;gap:4px}
+    .config-title{margin:0;font-size:24px}
+    .config-save-meta{font-size:13px;color:#55627a}
+    .config-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .global-dirty-badge{
+      border:1px solid #fecaca;
+      background:#fff1f2;
+      color:#b42318;
+      border-radius:999px;
+      padding:4px 10px;
+      font-size:12px;
+      font-weight:700;
+      display:none;
+    }
+    .config-layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:10px;flex:1;min-height:0}
+    .config-nav{
+      border:1px solid var(--line);
+      border-radius:10px;
+      background:#fff;
+      padding:8px;
+      overflow:auto;
+    }
+    .config-nav .nav-item{
+      width:100%;
+      border:1px solid transparent;
+      border-radius:8px;
+      background:#fff;
+      color:#0f172a;
+      font-size:13px;
+      font-weight:700;
+      text-align:left;
+      padding:8px 10px;
+      cursor:pointer;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:8px;
+      margin-bottom:4px;
+    }
+    .config-nav .nav-item:hover{background:#f8fafc;border-color:#dbe1ea}
+    .config-nav .nav-item.active{background:#eef4ff;border-color:#c7d8fb;color:#1d4ed8}
+    .config-nav .dirty-pill{
+      border:1px solid #fecaca;
+      background:#fff1f2;
+      color:#b42318;
+      border-radius:999px;
+      padding:1px 7px;
+      font-size:11px;
+      font-weight:700;
+      display:none;
+    }
+    .config-editor{display:flex;flex-direction:column;min-height:0}
+    .cfg-btn{
+      border:1px solid var(--line-strong);background:#fff;color:var(--ink);border-radius:10px;padding:8px 12px;
+      cursor:pointer;font-weight:700;font-size:14px;
+    }
+    .cfg-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+    .cfg-btn.warning{background:#fff7ed;border-color:#fdba74;color:#9a3412}
+    .cfg-btn:disabled{opacity:.6;cursor:not-allowed}
+    .config-status{font-size:13px;color:var(--muted)}
+    .config-help{
+      border:1px solid #dbe7f5;
+      background:#f8fbff;
+      border-radius:10px;
+      padding:12px 14px;
+      color:#334155;
+    }
+    .config-help-title{font-size:13px;font-weight:800;color:#0f172a;margin:0 0 4px}
+    .config-help-body{font-size:13px;line-height:1.45;margin:0}
+    .config-action-hint{font-size:12px;color:#64748b;min-height:16px}
+    .config-validation{
+      border:1px solid #fecaca;
+      background:#fff1f2;
+      border-radius:10px;
+      padding:10px 12px;
+      color:#9f1239;
+      font-size:13px;
+      display:none;
+    }
+    .config-validation strong{display:block;margin-bottom:4px;color:#881337}
+    .config-validation ul{margin:0;padding-left:18px}
+    .config-validation button{
+      border:none;background:transparent;padding:0;margin:0;color:inherit;text-align:left;cursor:pointer;
+      font:inherit;text-decoration:underline;text-underline-offset:2px;
+    }
+    .config-table-wrap{flex:1;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+    .cfg-table{width:100%;border-collapse:collapse;font-size:14px}
+    .cfg-table th,.cfg-table td{border-top:1px solid var(--line);padding:8px;vertical-align:top}
+    .cfg-table thead th{position:sticky;top:0;background:#f7fbff;z-index:1}
+    .cfg-input{
+      width:100%;border:1px solid var(--line-strong);border-radius:8px;background:#fff;padding:6px 8px;font-size:13px;
+    }
+    .cfg-input-readonly{
+      width:100%;border:1px solid #dbe1ea;border-radius:8px;background:#f8fafc;padding:7px 9px;font-size:13px;color:#334155;
+      font-weight:700;
+    }
+    .cfg-input-invalid{border-color:#dc2626;background:#fff8f8}
+    .cfg-remove{
+      border:1px solid #f2c2c2;background:#fff5f5;color:#a33a3a;border-radius:8px;padding:6px 8px;cursor:pointer;font-weight:600;
+    }
+    .config-group{margin-bottom:12px}
+    .config-group-title{
+      font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#64748b;padding:4px 8px 6px;
+    }
+    .config-overview{
+      padding:18px;display:flex;flex-direction:column;gap:18px;min-height:100%;
+      background:
+        radial-gradient(circle at top right, rgba(191,219,254,.35), transparent 26%),
+        linear-gradient(180deg, #f8fbff 0%, #ffffff 34%);
+    }
+    .config-overview-hero{
+      display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-start;
+    }
+    .config-overview-title{margin:0;font-size:28px;line-height:1.05;color:#0f172a}
+    .config-overview-copy{margin:8px 0 0;max-width:760px;color:#475569;line-height:1.5;font-size:14px}
+    .config-overview-badge{
+      display:inline-flex;align-items:center;gap:8px;border:1px solid #dbe7f5;background:#fff;border-radius:999px;
+      padding:8px 12px;color:#334155;font-size:13px;font-weight:700;white-space:nowrap;
+    }
+    .config-overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .config-overview-card{
+      border:1px solid #dbe7f5;border-radius:14px;background:#fff;padding:14px;display:flex;flex-direction:column;gap:10px;
+      box-shadow:0 8px 24px rgba(15,23,42,.04);
+    }
+    .config-overview-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+    .config-overview-card h4{margin:0;font-size:17px;color:#0f172a}
+    .config-overview-card p{margin:0;color:#475569;font-size:13px;line-height:1.45}
+    .config-overview-list{display:flex;flex-direction:column;gap:8px}
+    .config-overview-item{
+      width:100%;border:1px solid #e2e8f0;border-radius:10px;background:#fff;padding:10px 12px;display:flex;
+      justify-content:space-between;align-items:center;gap:10px;text-align:left;cursor:pointer;color:#0f172a;
+    }
+    .config-overview-item:hover{border-color:#c7d8fb;background:#f8fbff}
+    .config-overview-item strong{display:block;font-size:14px}
+    .config-overview-desc{display:block;font-size:12px;color:#64748b;margin-top:2px}
+    .config-overview-item .dirty-pill{display:inline-flex}
+    .busy-overlay{
+      position:fixed; inset:0; display:none; align-items:center; justify-content:center;
+      background:rgba(255,255,255,.75); backdrop-filter:blur(1px); z-index:20000;
+      pointer-events:none;
+    }
+    .busy-overlay.is-visible{display:flex;pointer-events:auto}
+    .busy-card{
+      background:#fff; border:1px solid var(--line-strong); border-radius:12px; padding:14px 16px; min-width:280px;
+      box-shadow:0 10px 30px rgba(15,23,42,.16); display:flex; align-items:center; gap:12px;
+    }
+    .busy-spin{
+      width:24px;height:24px;border:3px solid var(--line-strong);border-top-color:var(--accent);border-radius:50%;
+      animation:spin .9s linear infinite;
+    }
+    .busy-text{font-size:14px;color:#334155;font-weight:600;line-height:1.35}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @media (max-width: 1100px){ .config-layout{grid-template-columns:1fr;} .config-overview-grid{grid-template-columns:1fr;} }
+    @media (max-width: 1000px){ .dash{grid-template-columns:1fr} .admin-ops-grid{grid-template-columns:1fr;} .body{height:calc(100vh - 260px)} }
+    .is-hidden{display:none}
+    .adjuster-context-label,.manager-context-label{font-size:13px;color:var(--muted)}
+    .empty-config{padding:12px;color:#64748b}
+  </style>
+  <?!= include('DesignSystem'); ?>
+</head>
+<body class="enterprise-page">
+  <div id="busyOverlay" class="busy-overlay" aria-hidden="true">
+    <div class="busy-card">
+      <div class="busy-spin" aria-hidden="true"></div>
+      <div id="busyText" class="busy-text">Loading admin data...</div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="shell">
+      <div class="app-hero">
+        <div class="app-hero-main">
+          <div class="app-hero-eyebrow">Administrator Workspace</div>
+          <h1 class="app-hero-title">Control & Configuration Hub</h1>
+          <p class="app-hero-sub">Manage portal access, launch role-specific experiences, and control operational configuration from one command layer.</p>
+        </div>
+        <div class="app-hero-side">
+          <div class="meta">
+            <div>Signed in as <strong id="adminName">Admin</strong></div>
+            <div id="adminEmail"></div>
+            <div id="proxyInfo"></div>
+          </div>
+          <div class="app-hero-side-copy">Changes here propagate directly to operational workflows, so this view is optimized for high-confidence administration.</div>
+        </div>
+      </div>
+      <div id="error" class="error is-hidden"></div>
+      <div class="bar">
+        <button class="btn active" id="btnDash" data-action="open-dashboard">Dashboard</button>
+        <button class="btn" id="btnAdjuster" data-action="open-adjuster">Adjuster Site</button>
+        <button class="btn" id="btnManager" data-action="open-manager">Manager Site</button>
+        <button class="btn" id="btnWfm" data-action="open-wfm">WFM Site</button>
+        <button class="btn" id="btnHr" data-action="open-hr">HR Audit Site</button>
+        <div class="menu-group" id="configMenu">
+          <button class="btn" id="btnConfig" data-action="toggle-config-menu">Configuration</button>
+        </div>
+        <label class="manager-context-label">Manager Context:
+          <input id="managerSelect" class="context-input" list="managerOptions" placeholder="Search manager..." autocomplete="off" />
+          <datalist id="managerOptions"></datalist>
+        </label>
+        <label class="adjuster-context-label">Adjuster Context:
+          <input id="adjusterSelect" class="context-input" list="adjusterOptions" placeholder="Search adjuster..." autocomplete="off" />
+          <datalist id="adjusterOptions"></datalist>
+        </label>
+        <button class="btn" id="btnSaveContext" data-action="save-context">Save Context</button>
+        <span id="globalDirtyBadge" class="global-dirty-badge">Unsaved Changes: 0</span>
+      </div>
+      <div class="hint">Set context, save, then open the portal.</div>
+      <div class="body">
+        <div id="dashboard" class="panel active">
+          <div class="dash">
+            <div class="card"><div class="k">Portal</div><div class="v">Admin</div></div>
+            <div class="card"><div class="k">Adjusters</div><div class="v" id="adjusterCount">0</div></div>
+            <div class="card"><div class="k">Current Proxy</div><div class="v" id="proxyName">None</div></div>
+          </div>
+          <div class="admin-ops-grid">
+            <div class="card">
+              <div class="k">System Health</div>
+              <div class="health-list" id="systemHealthList"></div>
+            </div>
+            <div class="card">
+              <div class="k">Recent Activity</div>
+              <div class="activity-list" id="adminActivityFeed"></div>
+            </div>
+          </div>
+        </div>
+        <div id="portalPanel" class="panel">
+          <div class="portal-shell">
+            <div class="portal-status">
+              <span id="portalStatusText">Launch a site from above.</span>
+              <span id="portalFallback" class="portal-fallback">
+                <button id="btnPortalRetry" type="button">Retry</button>
+                <button id="btnPortalOpenTab" type="button">Open in new tab</button>
+              </span>
+            </div>
+            <div class="portal-frame-wrap">
+              <iframe id="portalFrame" title="Admin Portal Frame"></iframe>
+            </div>
+          </div>
+        </div>
+        <div id="configPanel" class="panel">
+          <div class="config-wrap">
+            <div class="config-head">
+              <div class="config-head-main">
+                <h3 class="config-title" id="configTitle">Configuration</h3>
+                <div class="config-save-meta" id="configSaveMeta">Choose a configuration area to start.</div>
+              </div>
+              <div class="config-actions">
+                <button class="cfg-btn" id="cfgReloadBtn" type="button">Reload</button>
+                <button class="cfg-btn" id="cfgAddBtn" type="button">Add Row</button>
+                <button class="cfg-btn" id="cfgUndoBtn" type="button" disabled>Undo Remove</button>
+                <button class="cfg-btn warning" id="cfgRestartBtn" type="button" style="display:none">Restart Site</button>
+                <button class="cfg-btn" id="cfgEndMaintenanceBtn" type="button" style="display:none">End Maintenance</button>
+                <button class="cfg-btn primary" id="cfgSaveBtn" type="button" disabled>Save Changes</button>
+              </div>
+            </div>
+            <div class="config-layout">
+              <aside class="config-nav" id="configNavRail"></aside>
+              <section class="config-editor">
+                <div class="config-status" id="configStatus">Choose a configuration section to edit.</div>
+                <div class="config-help is-hidden" id="configHelp"></div>
+                <div class="config-validation" id="configValidation"></div>
+                <div class="config-action-hint" id="configActionHint"></div>
+                <div class="config-table-wrap" id="configTableWrap"></div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let ADMIN_DATA = null;
+    const ADMIN_ADJUSTER_PAGE_SIZE = 100;
+    let __loadingAdjustersBg = false;
+    let CONFIG_STATE = { key: '', title: '', headers: [], rows: [], dirty: false, editorOptions: {}, actionState: {} };
+    let CONFIG_LAST_REMOVED = null;
+    let CONFIG_DIRTY_MAP = Object.create(null);
+    let CONFIG_VALIDATION = { errors: [] };
+    let ADMIN_ACTIVITY = [];
+    let __busyDepth = 0;
+    let __busyLockClose = false;
+    let __portalLoadWatch = null;
+    let __lastPortalRequest = { portal: '', url: '' };
+    let __adminBootstrapRetryTimer = null;
+    let __adminBootstrapRetryCount = 0;
+    const RECENT_CONTEXT_LIMIT = 6;
+    const CONFIG_SECTION_DEFS = [
+      { key: 'approvalCriteria', label: 'Approval Criteria', navLabel: 'Request Limits', group: 'Request Rules', description: 'Set submission windows, approval thresholds, and low-capacity defaults.' },
+      { key: 'adjusterLeaveRules', label: 'Adjuster Request Ability', navLabel: 'Request Eligibility', group: 'Request Rules', description: 'Control which leave types each department or bucket can submit and auto-approve.' },
+      { key: 'availabilityCountingRules', label: 'Availability Impact Rules', navLabel: 'Capacity Impact', group: 'Request Rules', description: 'Define which request types consume staffing capacity and PTO balance.' },
+      { key: 'bucketCapacity', label: 'Bucket Capacity', navLabel: 'Bucket Capacity', group: 'Staffing & Calendar', description: 'Maintain daily off-capacity by bucket, including overrides for specific dates.' },
+      { key: 'holidays', label: 'Holidays', navLabel: 'Holidays', group: 'Staffing & Calendar', description: 'Keep holiday dates current so calendars and staffing calculations behave correctly.' },
+      { key: 'timeOffTypes', label: 'Time-Off Catalog', navLabel: 'Time-Off Types', group: 'Catalogs', description: 'Manage the primary request categories shown across the portal.' },
+      { key: 'leaveTypes', label: 'Leave Subtypes', navLabel: 'Leave Subtypes', group: 'Catalogs', description: 'Edit the leave-specific subtype list without changing the rest of the time-off catalog.' },
+      { key: 'callOffTypes', label: 'Call-Off Reasons', navLabel: 'Call-Off Reasons', group: 'Catalogs', description: 'Maintain the operational call-off reasons used for normalization and reporting.' },
+      { key: 'occurrences', label: 'Occurrence Catalog', navLabel: 'Occurrence Types', group: 'Attendance', description: 'Define which attendance reasons and subtypes count toward occurrences.' },
+      { key: 'occurrenceCounts', label: 'Occurrence Thresholds', navLabel: 'Occurrence Counts', group: 'Attendance', description: 'Set the threshold-to-warning mappings managers see in attendance workflows.' }
+    ];
+
+    function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+    function setBusy(on, message, lockClose){
+      const overlay = document.getElementById('busyOverlay');
+      const text = document.getElementById('busyText');
+      const defaultMsg = 'Loading admin data...';
+      if (!overlay) return;
+      if (on) {
+        __busyDepth += 1;
+        if (lockClose) __busyLockClose = true;
+        if (text) text.textContent = String(message || defaultMsg);
+        overlay.classList.add('is-visible');
+        overlay.setAttribute('aria-hidden', 'false');
+      } else {
+        __busyDepth = Math.max(0, __busyDepth - 1);
+        if (__busyDepth === 0) {
+          overlay.classList.remove('is-visible');
+          overlay.setAttribute('aria-hidden', 'true');
+          __busyLockClose = false;
+          if (text) text.textContent = defaultMsg;
+        }
+      }
+      document.body.setAttribute('aria-busy', __busyDepth > 0 ? 'true' : 'false');
+    }
+    window.addEventListener('beforeunload', (e) => {
+      if (!__busyLockClose && !CONFIG_STATE.dirty) return;
+      const msg = __busyLockClose
+        ? 'Currently working, please do not close or work may be lost.'
+        : 'You have unsaved configuration changes. Leave without saving?';
+      e.preventDefault();
+      e.returnValue = msg;
+      return msg;
+    });
+    function uniqueNames_(list){
+      const out = [];
+      const seen = new Set();
+      (Array.isArray(list) ? list : []).forEach(v => {
+        const clean = String(v || '').trim();
+        const key = clean.toLowerCase();
+        if (!clean || seen.has(key)) return;
+        seen.add(key);
+        out.push(clean);
+      });
+      return out;
+    }
+    function isAdminConcurrencyError_(err){
+      const message = String((err && err.message) ? err.message : err || '').trim().toLowerCase();
+      return /too many simultaneous invocations/i.test(message) && /spreadsheet/i.test(message);
+    }
+    function scheduleAdminBootstrapRetry_(err){
+      if (!isAdminConcurrencyError_(err)) return false;
+      if (__adminBootstrapRetryTimer) clearTimeout(__adminBootstrapRetryTimer);
+      const attempt = Math.min(__adminBootstrapRetryCount + 1, 4);
+      __adminBootstrapRetryCount = attempt;
+      const delayMs = Math.min(1500 * Math.pow(2, attempt - 1), 12000);
+      setBusy(false);
+      showError('Sheets is busy right now. Retrying...');
+      __adminBootstrapRetryTimer = setTimeout(() => {
+        __adminBootstrapRetryTimer = null;
+        bootAdminPortal_();
+      }, delayMs);
+      return true;
+    }
+    function getRecentStorageKey_(kind){
+      return kind === 'manager'
+        ? 'admin_recent_manager_context_v1'
+        : 'admin_recent_adjuster_context_v1';
+    }
+    function loadRecentContexts_(kind){
+      try {
+        const raw = localStorage.getItem(getRecentStorageKey_(kind));
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return uniqueNames_(Array.isArray(parsed) ? parsed : []);
+      } catch (_) {
+        return [];
+      }
+    }
+    function saveRecentContext_(kind, value){
+      const clean = String(value || '').trim();
+      if (!clean) return;
+      const next = uniqueNames_([clean].concat(loadRecentContexts_(kind))).slice(0, RECENT_CONTEXT_LIMIT);
+      try {
+        localStorage.setItem(getRecentStorageKey_(kind), JSON.stringify(next));
+      } catch (_) {}
+    }
+    function renderContextDatalist_(inputId, listId, sourceNames, kind){
+      const input = document.getElementById(inputId);
+      const list = document.getElementById(listId);
+      if (!input || !list) return;
+      const merged = uniqueNames_(loadRecentContexts_(kind).concat(sourceNames || []));
+      list.innerHTML = '';
+      list.__optionKeys = new Set();
+      merged.forEach(name => {
+        const opt = document.createElement('option');
+        opt.value = name;
+        list.appendChild(opt);
+        list.__optionKeys.add(String(name || '').trim().toLowerCase());
+      });
+    }
+    function appendContextOptions_(listId, names){
+      const list = document.getElementById(listId);
+      if (!list) return;
+      if (!(list.__optionKeys instanceof Set)) {
+        list.__optionKeys = new Set(Array.from(list.options || []).map(opt => String((opt && opt.value) || '').trim().toLowerCase()).filter(Boolean));
+      }
+      uniqueNames_(names).forEach(name => {
+        const clean = String(name || '').trim();
+        const key = clean.toLowerCase();
+        if (!clean || list.__optionKeys.has(key)) return;
+        const opt = document.createElement('option');
+        opt.value = clean;
+        list.appendChild(opt);
+        list.__optionKeys.add(key);
+      });
+    }
+    function setPortalStatus_(msg){
+      const el = document.getElementById('portalStatusText');
+      if (el) el.textContent = String(msg || '');
+    }
+    function hidePortalFallback_(){
+      const el = document.getElementById('portalFallback');
+      if (el) el.style.display = 'none';
+    }
+    function showPortalFallback_(){
+      const el = document.getElementById('portalFallback');
+      if (el) el.style.display = 'inline-flex';
+    }
+    function clearPortalWatch_(){
+      if (__portalLoadWatch) {
+        clearTimeout(__portalLoadWatch);
+        __portalLoadWatch = null;
+      }
+    }
+    function requestPortalSoftReload_(portal, reason){
+      const currentPortal = String(portal || '').trim().toLowerCase();
+      if (currentPortal !== 'adjuster') return false;
+      const frame = document.getElementById('portalFrame');
+      const activePortal = String((__lastPortalRequest && __lastPortalRequest.portal) || '').trim().toLowerCase();
+      if (!frame || !frame.contentWindow || !activePortal || activePortal !== currentPortal) return false;
+      clearPortalWatch_();
+      hidePortalFallback_();
+      setPortalStatus_(String(currentPortal || '').toUpperCase() + ' portal is refreshing data...');
+      appendAdminActivity_(String(currentPortal || '').toUpperCase() + ' portal soft refresh requested' + (reason ? ' (' + reason + ')' : '') + '.');
+      setBusy(true, 'Refreshing portal...');
+      try {
+        frame.contentWindow.postMessage({
+          source: 'root-pto-host',
+          portal: currentPortal,
+          action: 'reload_data',
+          reason: String(reason || '').trim()
+        }, '*');
+      } catch (_) {
+        setBusy(false);
+        return false;
+      }
+      __portalLoadWatch = setTimeout(() => {
+        setBusy(false);
+        appendAdminActivity_(String(currentPortal || '').toUpperCase() + ' portal soft refresh exceeded watch threshold.');
+      }, 12000);
+      return true;
+    }
+    function isTransientNetworkError_(err){
+      const msg = String((err && err.message) ? err.message : err || '').toLowerCase();
+      return /networkerror|connection failure|http 0|failed to fetch|network/i.test(msg);
+    }
+    function sleepMs_(ms){
+      return new Promise(resolve => setTimeout(resolve, Number(ms || 0)));
+    }
+    function runAdminServerMethod_(methodName, args, onSuccess, onFailure){
+      const runner = google.script.run
+        .withSuccessHandler(onSuccess)
+        .withFailureHandler(onFailure);
+      const candidates = [String(methodName || '').trim()].filter(Boolean);
+      if (candidates[0] === 'getAdminPortalData') candidates.push('adminGetPortalData');
+      for (let i = 0; i < candidates.length; i++) {
+        const name = candidates[i];
+        if (runner && typeof runner[name] === 'function') {
+          return runner[name](args);
+        }
+      }
+      throw new Error('Admin server method is unavailable: ' + String(methodName || 'unknown'));
+    }
+    function saveContextValue_(kind, value){
+      return new Promise((resolve, reject) => {
+        const runner = google.script.run
+          .withSuccessHandler(resolve)
+          .withFailureHandler(reject);
+        if (kind === 'manager') runner.adminSetManagerContext(value);
+        else runner.adminSetAdjusterContext(value);
+      });
+    }
+    async function saveContexts_(opts){
+      const options = Object.assign({
+        saveManager: true,
+        saveAdjuster: true,
+        openPortal: '',
+        reloadCurrentPortal: false
+      }, opts || {});
+      const managerInput = document.getElementById('managerSelect');
+      const adjusterInput = document.getElementById('adjusterSelect');
+      const manager = String((managerInput && managerInput.value) || '').trim();
+      const adjuster = String((adjusterInput && adjusterInput.value) || '').trim();
+      const updates = [];
+
+      if (options.saveManager) {
+        if (options.openPortal === 'manager' && !manager) {
+          showError('Select a manager context first.');
+          return false;
+        }
+        if (manager && manager !== String((ADMIN_DATA && ADMIN_DATA.selectedManager) || '').trim()) {
+          updates.push({ kind: 'manager', value: manager });
+        }
+      }
+      if (options.saveAdjuster) {
+        if (options.openPortal === 'adjuster' && !adjuster) {
+          showError('Select an adjuster context first.');
+          return false;
+        }
+        if (adjuster && adjuster !== String((ADMIN_DATA && ADMIN_DATA.selectedAdjuster) || '').trim()) {
+          updates.push({ kind: 'adjuster', value: adjuster });
+        }
+      }
+
+      clearError();
+      if (updates.length) setBusy(true, 'Saving context...');
+      try {
+        for (let i = 0; i < updates.length; i++) {
+          const item = updates[i];
+          try {
+            await saveContextValue_(item.kind, item.value);
+          } catch (err) {
+            if (!isTransientNetworkError_(err)) throw err;
+            await sleepMs_(350);
+            await saveContextValue_(item.kind, item.value);
+          }
+          saveRecentContext_(item.kind, item.value);
+          if (item.kind === 'manager') {
+            ensureManagerOption_(item.value);
+            if (ADMIN_DATA) ADMIN_DATA.selectedManager = item.value;
+          } else {
+            ensureAdjusterOption_(item.value);
+            if (ADMIN_DATA) ADMIN_DATA.selectedAdjuster = item.value;
+          }
+        }
+      } catch (err) {
+        if (updates.length) setBusy(false);
+        showError((err && err.message) ? err.message : err);
+        return false;
+      }
+      if (updates.length) setBusy(false);
+      updateProxySummary_();
+      if (updates.length) {
+        appendAdminActivity_('Saved context values (' + updates.map(u => u.kind).join(', ') + ').');
+      }
+
+      if (options.openPortal) {
+        const requestedPortal = String(options.openPortal || '').trim();
+        const isPortalVisible = !!(document.getElementById('portalPanel') && document.getElementById('portalPanel').classList.contains('active'));
+        const activePortal = String((__lastPortalRequest && __lastPortalRequest.portal) || '').trim();
+        const allowSoftReload = requestedPortal.toLowerCase() !== 'adjuster';
+        if (allowSoftReload && isPortalVisible && requestedPortal && activePortal && activePortal.toLowerCase() === requestedPortal.toLowerCase()) {
+          if (requestPortalSoftReload_(requestedPortal, updates.length ? 'context_saved' : 'portal_reopen')) return true;
+        }
+        const shouldForceRefresh = !!updates.length ||
+          !activePortal ||
+          activePortal.toLowerCase() !== requestedPortal.toLowerCase();
+        openPortal(options.openPortal, shouldForceRefresh, true);
+        return true;
+      }
+      if (options.reloadCurrentPortal && __lastPortalRequest && __lastPortalRequest.portal) {
+        const currentPortal = String(__lastPortalRequest.portal || '').trim();
+        const isPortalVisible = !!(document.getElementById('portalPanel') && document.getElementById('portalPanel').classList.contains('active'));
+        if (currentPortal && isPortalVisible) {
+          const allowSoftReload = currentPortal.toLowerCase() !== 'adjuster';
+          if (allowSoftReload && requestPortalSoftReload_(currentPortal, updates.length ? 'context_saved' : 'manual_reload')) return true;
+          const url = portalUrl(currentPortal, true);
+          if (url) startPortalLoad_(currentPortal, url);
+        } else {
+          setPortalStatus_('Context saved. Launch a portal to apply updated context.');
+        }
+        return true;
+      }
+      setPortalStatus_(updates.length ? 'Context saved.' : 'Context already up to date.');
+      return true;
+    }
+    function startPortalLoad_(portal, url){
+      const frame = document.getElementById('portalFrame');
+      if (!frame) return;
+      clearPortalWatch_();
+      hidePortalFallback_();
+      __lastPortalRequest = { portal: String(portal || ''), url: String(url || '') };
+      setPortalStatus_('Loading ' + String(portal || '').toUpperCase() + ' site...');
+      appendAdminActivity_('Launching ' + String(portal || '').toUpperCase() + ' portal.');
+      setBusy(true, 'Loading portal...');
+      frame.onload = () => {
+        setPortalStatus_(String(portal || '').toUpperCase() + ' frame loaded. Waiting for portal data...');
+        appendAdminActivity_(String(portal || '').toUpperCase() + ' frame loaded. Waiting for portal readiness.');
+      };
+      frame.onerror = () => {
+        clearPortalWatch_();
+        setBusy(false);
+        showPortalFallback_();
+        setPortalStatus_('Portal load failed in this frame. Retry or open in new tab.');
+        appendAdminActivity_(String(portal || '').toUpperCase() + ' portal failed to load in frame.');
+      };
+      frame.src = 'about:blank';
+      frame.src = url;
+      __portalLoadWatch = setTimeout(() => {
+        setBusy(false);
+        appendAdminActivity_(String(portal || '').toUpperCase() + ' portal load exceeded watch threshold.');
+      }, 12000);
+    }
+    function handlePortalHostMessage_(event){
+      const payload = event && event.data && typeof event.data === 'object' ? event.data : null;
+      if (!payload || String(payload.source || '') !== 'root-pto-portal') return;
+      const portal = String(payload.portal || '').trim().toLowerCase();
+      const state = String(payload.state || '').trim().toLowerCase();
+      const activePortal = String((__lastPortalRequest && __lastPortalRequest.portal) || '').trim().toLowerCase();
+      if (!portal || portal !== activePortal) return;
+      if (state === 'loading') {
+        setPortalStatus_(String(portal || '').toUpperCase() + ' portal is loading data...');
+        return;
+      }
+      if (state === 'ready') {
+        clearPortalWatch_();
+        hidePortalFallback_();
+        setBusy(false);
+        setPortalStatus_(String(portal || '').toUpperCase() + ' site loaded.');
+        appendAdminActivity_(String(portal || '').toUpperCase() + ' portal ready.');
+        return;
+      }
+      if (state === 'error') {
+        clearPortalWatch_();
+        setBusy(false);
+        showPortalFallback_();
+        const message = String((((payload || {}).detail || {}).message) || '').trim();
+        setPortalStatus_(message ? ('Portal error: ' + message) : 'Portal reported an error.');
+        appendAdminActivity_(String(portal || '').toUpperCase() + ' portal reported an error.');
+      }
+    }
+    function canLeaveConfigEditor_(targetLabel){
+      const configPanel = document.getElementById('configPanel');
+      const active = !!(configPanel && configPanel.classList.contains('active'));
+      if (!active || !CONFIG_STATE.dirty) return true;
+      return window.confirm('You have unsaved configuration changes. Continue to ' + String(targetLabel || 'the next section') + ' without saving?');
+    }
+    function updateConfigUndoButton_(){
+      const btn = document.getElementById('cfgUndoBtn');
+      if (btn) btn.disabled = !CONFIG_LAST_REMOVED;
+    }
+    function clearConfigUndo_(){
+      CONFIG_LAST_REMOVED = null;
+      updateConfigUndoButton_();
+    }
+    function showError(msg){
+      const el=document.getElementById('error');
+      el.style.display='block';
+      el.textContent='Error: ' + (msg||'Unknown error');
+    }
+    function clearError(){
+      const el=document.getElementById('error');
+      el.style.display='none';
+      el.textContent='';
+    }
+    function appendAdminActivity_(message){
+      const text = String(message || '').trim();
+      if (!text) return;
+      ADMIN_ACTIVITY.unshift({
+        at: new Date().toISOString(),
+        message: text
+      });
+      ADMIN_ACTIVITY = ADMIN_ACTIVITY.slice(0, 10);
+      renderAdminActivity_();
+      renderSystemHealth_();
+    }
+    function renderAdminActivity_(){
+      const host = document.getElementById('adminActivityFeed');
+      if (!host) return;
+      if (!ADMIN_ACTIVITY.length) {
+        host.innerHTML = '<div class="activity-item">No recent admin actions.</div>';
+        return;
+      }
+      host.innerHTML = ADMIN_ACTIVITY.map(item => {
+        const d = new Date(String(item.at || ''));
+        const stamp = isNaN(d) ? String(item.at || '') : d.toLocaleString();
+        return `<div class="activity-item"><div>${escapeHtml(item.message)}</div><div class="time">${escapeHtml(stamp)}</div></div>`;
+      }).join('');
+    }
+    function renderSystemHealth_(){
+      const host = document.getElementById('systemHealthList');
+      if (!host) return;
+      const manager = String((ADMIN_DATA && ADMIN_DATA.selectedManager) || '').trim();
+      const adjuster = String((ADMIN_DATA && ADMIN_DATA.selectedAdjuster) || '').trim();
+      const appUrl = String((ADMIN_DATA && ADMIN_DATA.appUrl) || '').trim();
+      const dirtyCount = Object.keys(CONFIG_DIRTY_MAP || {}).filter(k => !!CONFIG_DIRTY_MAP[k]).length;
+      const portal = String((__lastPortalRequest && __lastPortalRequest.portal) || '').trim() || 'none';
+      host.innerHTML = `
+        <div class="health-item"><strong>Platform:</strong> ${appUrl ? 'Connected' : 'Fallback URL mode'}</div>
+        <div class="health-item"><strong>Context Coverage:</strong> Manager ${manager ? 'set' : 'missing'} | Adjuster ${adjuster ? 'set' : 'missing'}</div>
+        <div class="health-item"><strong>Portal Frame:</strong> ${escapeHtml(portal.toUpperCase())}</div>
+        <div class="health-item"><strong>Unsaved Config Sections:</strong> ${dirtyCount}</div>
+      `;
+    }
+    function updateDirtyIndicators_(){
+      const dirtyCount = Object.keys(CONFIG_DIRTY_MAP || {}).filter(k => !!CONFIG_DIRTY_MAP[k]).length;
+      const global = document.getElementById('globalDirtyBadge');
+      if (global) {
+        global.textContent = `Unsaved Changes: ${dirtyCount}`;
+        global.style.display = dirtyCount > 0 ? 'inline-flex' : 'none';
+      }
+      Array.from(document.querySelectorAll('#configNavRail .nav-item')).forEach(btn => {
+        const key = String(btn.getAttribute('data-config-section') || '').trim();
+        const pill = btn.querySelector('.dirty-pill');
+        if (!pill) return;
+        const dirty = !!(key && CONFIG_DIRTY_MAP[key]);
+        pill.style.display = dirty ? 'inline-flex' : 'none';
+      });
+      renderSystemHealth_();
+    }
+    function getConfigSectionDef_(sectionKey){
+      const key = String(sectionKey || '').trim();
+      return CONFIG_SECTION_DEFS.find(def => def.key === key) || null;
+    }
+    function renderConfigNavRail_(){
+      const host = document.getElementById('configNavRail');
+      if (!host) return;
+      const groups = CONFIG_SECTION_DEFS.reduce((out, def) => {
+        const group = String(def.group || 'Configuration');
+        if (!Array.isArray(out[group])) out[group] = [];
+        out[group].push(def);
+        return out;
+      }, Object.create(null));
+      host.innerHTML = Object.keys(groups).map(group => `
+        <div class="config-group">
+          <div class="config-group-title">${escapeHtml(group)}</div>
+          ${groups[group].map(def => `
+            <button type="button" class="nav-item ${CONFIG_STATE.key === def.key ? 'active' : ''}" data-config-section="${escapeHtml(def.key)}">
+              <span>${escapeHtml(def.navLabel || def.label)}</span>
+              <span class="dirty-pill">Dirty</span>
+            </button>
+          `).join('')}
+        </div>
+      `).join('');
+      host.querySelectorAll('.nav-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openConfigEditor(String(btn.getAttribute('data-config-section') || ''));
+        });
+      });
+      updateDirtyIndicators_();
+    }
+    function renderConfigOverview_(){
+      const wrap = document.getElementById('configTableWrap');
+      if (!wrap) return;
+      const dirtyCount = Object.keys(CONFIG_DIRTY_MAP || {}).filter(k => !!CONFIG_DIRTY_MAP[k]).length;
+      const groups = CONFIG_SECTION_DEFS.reduce((out, def) => {
+        const group = String(def.group || 'Configuration');
+        if (!Array.isArray(out[group])) out[group] = [];
+        out[group].push(def);
+        return out;
+      }, Object.create(null));
+      wrap.innerHTML = `
+        <div class="config-overview">
+          <div class="config-overview-hero">
+            <div>
+              <h4 class="config-overview-title">Choose what you want to manage</h4>
+              <p class="config-overview-copy">Every configuration capability remains available. This view simply organizes them by admin task so the right destination is easier to find and return to.</p>
+            </div>
+            <div class="config-overview-badge">${dirtyCount > 0 ? `${dirtyCount} section(s) have unsaved edits` : 'All configuration sections are currently saved'}</div>
+          </div>
+          <div class="config-overview-grid">
+            ${Object.keys(groups).map(group => `
+              <section class="config-overview-card">
+                <div class="config-overview-card-head">
+                  <h4>${escapeHtml(group)}</h4>
+                </div>
+                <div class="config-overview-list">
+                  ${groups[group].map(def => `
+                    <button type="button" class="config-overview-item" data-config-section="${escapeHtml(def.key)}">
+                      <div>
+                        <strong>${escapeHtml(def.label)}</strong>
+                        <span class="config-overview-desc">${escapeHtml(def.description || '')}</span>
+                      </div>
+                      ${CONFIG_DIRTY_MAP[def.key] ? '<span class="dirty-pill">Dirty</span>' : ''}
+                    </button>
+                  `).join('')}
+                </div>
+              </section>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      wrap.querySelectorAll('[data-config-section]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openConfigEditor(String(btn.getAttribute('data-config-section') || ''));
+        });
+      });
+    }
+    function populateAdjusterOptions_(names, append){
+      const list = Array.isArray(names) ? names : [];
+      const existing = (append && ADMIN_DATA && Array.isArray(ADMIN_DATA.adjustersAll))
+        ? ADMIN_DATA.adjustersAll.slice()
+        : [];
+      ADMIN_DATA.adjustersAll = uniqueNames_(existing.concat(list));
+      if (append) {
+        appendContextOptions_('adjusterOptions', list);
+      } else {
+        renderContextDatalist_('adjusterSelect', 'adjusterOptions', ADMIN_DATA.adjustersAll, 'adjuster');
+      }
+    }
+    function populateManagerOptions_(names){
+      ADMIN_DATA.managersAll = uniqueNames_(Array.isArray(names) ? names : []);
+      renderContextDatalist_('managerSelect', 'managerOptions', ADMIN_DATA.managersAll, 'manager');
+    }
+    function ensureAdjusterOption_(name){
+      const clean = String(name || '').trim();
+      if (!clean) return;
+      const existing = (ADMIN_DATA && Array.isArray(ADMIN_DATA.adjustersAll)) ? ADMIN_DATA.adjustersAll.slice() : [];
+      ADMIN_DATA.adjustersAll = uniqueNames_(existing.concat([clean]));
+      appendContextOptions_('adjusterOptions', [clean]);
+    }
+    function ensureManagerOption_(name){
+      const clean = String(name || '').trim();
+      if (!clean) return;
+      const existing = (ADMIN_DATA && Array.isArray(ADMIN_DATA.managersAll)) ? ADMIN_DATA.managersAll.slice() : [];
+      ADMIN_DATA.managersAll = uniqueNames_(existing.concat([clean]));
+      appendContextOptions_('managerOptions', [clean]);
+    }
+    function updateProxySummary_(){
+      const adjuster = String((ADMIN_DATA && ADMIN_DATA.selectedAdjuster) || '').trim();
+      const manager = String((ADMIN_DATA && ADMIN_DATA.selectedManager) || '').trim();
+      const proxyParts = [];
+      if (manager) proxyParts.push('Manager: ' + manager);
+      if (adjuster) proxyParts.push('Adjuster: ' + adjuster);
+      document.getElementById('proxyName').textContent = proxyParts.length ? proxyParts.join(' | ') : 'None';
+      document.getElementById('proxyInfo').textContent =
+        'Proxy manager: ' + (manager || 'none selected') + ' | Proxy adjuster: ' + (adjuster || 'none selected');
+      renderSystemHealth_();
+    }
+    function loadAdjusterPagesInBackground_(page){
+      const startPage = Math.max(1, Number(page || 1));
+      if (__loadingAdjustersBg) return;
+      if (!ADMIN_DATA || !ADMIN_DATA.adjusterHasMore) return;
+      __loadingAdjustersBg = true;
+      google.script.run
+        .withSuccessHandler((res) => {
+          __loadingAdjustersBg = false;
+          const chunk = (res && Array.isArray(res.adjusters)) ? res.adjusters : [];
+          populateAdjusterOptions_(chunk, true);
+          const total = Number((res && res.adjusterTotal) || 0);
+          if (total > 0) document.getElementById('adjusterCount').textContent = String(total);
+          ADMIN_DATA.adjusterPage = Number((res && res.adjusterPage) || startPage);
+          ADMIN_DATA.adjusterHasMore = !!(res && res.adjusterHasMore);
+          if (ADMIN_DATA.adjusterHasMore) {
+            const next = ADMIN_DATA.adjusterPage + 1;
+            setTimeout(() => loadAdjusterPagesInBackground_(next), 40);
+          }
+        })
+        .withFailureHandler(() => {
+          __loadingAdjustersBg = false;
+        })
+        .adminGetAdjustersPage(startPage, ADMIN_ADJUSTER_PAGE_SIZE);
+    }
+    function ensureAdjusterDirectoryLoaded_(){
+      if (__loadingAdjustersBg) return;
+      if (!ADMIN_DATA || !ADMIN_DATA.adjusterHasMore) return;
+      loadAdjusterPagesInBackground_(Number((ADMIN_DATA.adjusterPage || 1)) + 1);
+    }
+    function setActiveBtn(id){
+      ['btnDash','btnAdjuster','btnManager','btnWfm','btnHr','btnConfig'].forEach(k=>{
+        const b=document.getElementById(k);
+        if (b) b.classList.toggle('active', k===id);
+      });
+    }
+    function closeConfigMenu(){
+      const pop = document.getElementById('configPopover');
+      if (pop) pop.classList.remove('open');
+      const btn = document.getElementById('btnConfig');
+      const dashActive = document.getElementById('dashboard').classList.contains('active');
+      const configActive = document.getElementById('configPanel').classList.contains('active');
+      if (btn && !dashActive && !configActive) {
+        btn.classList.remove('active');
+      }
+    }
+    function toggleConfigMenu(evt){
+      if (evt) evt.stopPropagation();
+      closeConfigMenu();
+      openConfigHome_();
+    }
+    function configStatus(msg, bad){
+      const el = document.getElementById('configStatus');
+      if (!el) return;
+      el.textContent = msg || '';
+      el.style.color = bad ? '#b42318' : '#55627a';
+    }
+    function getSiteRestartActionState_(){
+      const actionState = (CONFIG_STATE && CONFIG_STATE.actionState && typeof CONFIG_STATE.actionState === 'object')
+        ? CONFIG_STATE.actionState
+        : {};
+      const siteRestart = (actionState.siteRestart && typeof actionState.siteRestart === 'object')
+        ? actionState.siteRestart
+        : {};
+      return siteRestart;
+    }
+    function formatRestartCountdown_(seconds){
+      const total = Math.max(0, Number(seconds || 0));
+      const minutes = Math.ceil(total / 60);
+      return minutes <= 1 ? 'under 1 minute' : `${minutes} minutes`;
+    }
+    function updateConfigActionButtons_(){
+      const saveBtn = document.getElementById('cfgSaveBtn');
+      const addBtn = document.getElementById('cfgAddBtn');
+      const reloadBtn = document.getElementById('cfgReloadBtn');
+      const restartBtn = document.getElementById('cfgRestartBtn');
+      const endMaintenanceBtn = document.getElementById('cfgEndMaintenanceBtn');
+      const hint = document.getElementById('configActionHint');
+      const hasErrors = !!((CONFIG_VALIDATION && Array.isArray(CONFIG_VALIDATION.errors)) ? CONFIG_VALIDATION.errors.length : 0);
+      const restartState = getSiteRestartActionState_();
+      const restartActive = !!restartState.active;
+      const isApprovalCriteria = CONFIG_STATE.key === 'approvalCriteria';
+      if (saveBtn) saveBtn.disabled = !CONFIG_STATE.key || !CONFIG_STATE.dirty || hasErrors;
+      if (addBtn) addBtn.disabled = !CONFIG_STATE.key || isApprovalCriteria;
+      if (reloadBtn) reloadBtn.disabled = !CONFIG_STATE.key;
+      if (restartBtn) {
+        restartBtn.style.display = isApprovalCriteria ? 'inline-flex' : 'none';
+        restartBtn.disabled = !isApprovalCriteria || restartActive;
+        restartBtn.textContent = restartActive ? 'Restart Scheduled' : 'Restart Site';
+      }
+      if (endMaintenanceBtn) {
+        endMaintenanceBtn.style.display = isApprovalCriteria ? 'inline-flex' : 'none';
+        endMaintenanceBtn.disabled = !isApprovalCriteria;
+      }
+      if (hint) {
+        if (!CONFIG_STATE.key) hint.textContent = 'Open a section to edit.';
+        else if (isApprovalCriteria && restartActive) {
+          if (restartState.restartExecuted) {
+            hint.textContent = `Maintenance mode is active. The restart work finished and the site will reopen in about ${formatRestartCountdown_(restartState.secondsUntilAvailable)}.`;
+          } else {
+            hint.textContent = `Maintenance mode is active. Restart work runs in about ${formatRestartCountdown_(restartState.secondsUntilRestart)} and the site will reopen in about ${formatRestartCountdown_(restartState.secondsUntilAvailable)}.`;
+          }
+        }
+        else if (isApprovalCriteria) hint.textContent = 'Edit values only. Restart Site puts the portal into a 10-minute maintenance window and runs the restart after 8 minutes.';
+        else if (hasErrors) hint.textContent = 'Fix the highlighted issues before saving.';
+        else if (CONFIG_STATE.dirty) hint.textContent = 'Review and save.';
+        else hint.textContent = 'Saved.';
+      }
+    }
+    function updateConfigSaveMeta_(){
+      const el = document.getElementById('configSaveMeta');
+      if (!el) return;
+      const dirtyCount = Object.keys(CONFIG_DIRTY_MAP || {}).filter(k => !!CONFIG_DIRTY_MAP[k]).length;
+      if (!CONFIG_STATE.key) {
+        el.textContent = dirtyCount ? `${dirtyCount} section(s) have unsaved edits.` : 'Choose a configuration area to start.';
+        return;
+      }
+      const stateText = CONFIG_STATE.dirty ? 'Unsaved edits in this section.' : 'This section is saved.';
+      el.textContent = dirtyCount > 1 ? `${stateText} ${dirtyCount} sections currently have unsaved edits.` : stateText;
+    }
+    function setConfigDirty(dirty){
+      CONFIG_STATE.dirty = !!dirty;
+      if (CONFIG_STATE.key) CONFIG_DIRTY_MAP[CONFIG_STATE.key] = !!dirty;
+      CONFIG_VALIDATION = validateConfigRows_(CONFIG_STATE.key, CONFIG_STATE.headers, CONFIG_STATE.rows);
+      renderConfigValidation_();
+      updateConfigActionButtons_();
+      updateDirtyIndicators_();
+      updateConfigSaveMeta_();
+    }
+    function normalizeConfigRows_(rows, width){
+      const out = [];
+      const list = Array.isArray(rows) ? rows : [];
+      const colCount = Math.max(Number(width || 0), 0);
+      for (let r = 0; r < list.length; r++) {
+        const src = Array.isArray(list[r]) ? list[r] : [];
+        const row = new Array(colCount).fill('');
+        for (let c = 0; c < colCount; c++) row[c] = String(src[c] == null ? '' : src[c]);
+        out.push(row);
+      }
+      return out;
+    }
+
+    function normalizeAvailabilityRuleRowsForEditor_(rows, headers, sectionKey){
+      const list = normalizeConfigRows_(rows, Array.isArray(headers) ? headers.length : 0);
+      if (String(sectionKey || '').trim() !== 'availabilityCountingRules') return list;
+      const keys = (headers || []).map(normalizeConfigHeaderKey_);
+      const iType = keys.indexOf('type');
+      const iSubtype = keys.indexOf('subtype');
+      const iCount = keys.indexOf('countagainstavailability');
+      const iCountPto = keys.indexOf('countagainstpto');
+      return list.map(src => {
+        const row = src.slice();
+        if (iType >= 0 && iSubtype >= 0) {
+          const rawType = String(row[iType] || '').trim();
+          const rawSubtype = String(row[iSubtype] || '').trim();
+          if (rawType && !rawSubtype) {
+            const split = splitConfigTypeSubtype_(rawType);
+            if (split.subtype) {
+              row[iType] = split.type;
+              row[iSubtype] = split.subtype;
+            }
+          }
+        }
+        if (iCountPto >= 0) {
+          const rawCountPto = String(row[iCountPto] || '').trim();
+          if (!rawCountPto) {
+            const fallback = iCount >= 0 ? String(row[iCount] || '').trim() : '';
+            row[iCountPto] = toUpperBoolString_(fallback || 'TRUE');
+          } else {
+            row[iCountPto] = toUpperBoolString_(rawCountPto);
+          }
+        }
+        if (iCount >= 0) {
+          const rawCount = String(row[iCount] || '').trim();
+          if (rawCount) row[iCount] = toUpperBoolString_(rawCount);
+        }
+        return row;
+      });
+    }
+
+    function normalizeOccurrenceRowsForEditor_(rows, headers, sectionKey){
+      const list = normalizeConfigRows_(rows, Array.isArray(headers) ? headers.length : 0);
+      if (String(sectionKey || '').trim() !== 'occurrences') return list;
+      const keys = (headers || []).map(normalizeConfigHeaderKey_);
+      const iType = keys.indexOf('type');
+      const iSubtype = keys.indexOf('subtype') >= 0 ? keys.indexOf('subtype') : keys.indexOf('subtype1');
+      if (iType < 0 || iSubtype < 0) return list;
+      return list.map(src => {
+        const row = src.slice();
+        const rawType = String(row[iType] || '').trim();
+        const rawSubtype = String(row[iSubtype] || '').trim();
+        if (!rawType || rawSubtype) return row;
+        const split = splitConfigTypeSubtype_(rawType);
+        if (!split.subtype) return row;
+        row[iType] = split.type;
+        row[iSubtype] = split.subtype;
+        return row;
+      });
+    }
+
+    function normalizeConfigHeaderKey_(value){
+      return String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+
+    function splitConfigTypeSubtype_(rawType){
+      const text = String(rawType || '').trim();
+      if (!text) return { type: '', subtype: '' };
+      const parts = text.split(/\s+-\s+/);
+      if (parts.length < 2) return { type: text, subtype: '' };
+      return {
+        type: String(parts.shift() || '').trim(),
+        subtype: String(parts.join(' - ') || '').trim()
+      };
+    }
+
+    function resolveAvailabilityScopeValue_(value){
+      const compact = String(value || '').toLowerCase().replace(/\s+/g, '');
+      if (compact === 'bucket' || compact === 'buckets' || compact === 'team' || compact === 'bucketteam') return 'BUCKET';
+      if (compact === 'department' || compact === 'departments' || compact === 'dept') return 'DEPARTMENT';
+      return 'ALL';
+    }
+
+    function toUpperBoolString_(value){
+      const low = String(value == null ? '' : value).trim().toLowerCase();
+      return (low === 'false' || low === '0' || low === 'no' || low === 'off') ? 'FALSE' : 'TRUE';
+    }
+
+    function uniqueSortedStrings_(list){
+      const seen = new Set();
+      const out = [];
+      (Array.isArray(list) ? list : []).forEach(v => {
+        const clean = String(v || '').trim();
+        const key = clean.toLowerCase();
+        if (!clean || seen.has(key)) return;
+        seen.add(key);
+        out.push(clean);
+      });
+      out.sort((a, b) => a.localeCompare(b));
+      return out;
+    }
+
+    function approvalCriteriaSpecs_(){
+      return [
+        { label: 'Sr. Director Required After Days', kind: 'number', min: 0, step: 1, help: 'Whole number of approved days before escalation is required.' },
+        { label: 'Auto Approval Days', kind: 'number', min: 0, step: 1, help: 'Whole number of days an adjuster can hold before requests stop auto-approving.' },
+        { label: 'No Requests After', kind: 'date', help: 'Last requestable calendar date. Leave blank to keep the window open.' },
+        { label: 'Minimum Days Before', kind: 'number', min: 0, step: 1, help: 'Business-day notice required before an adjuster can submit.' },
+        { label: 'Low Capacity Threshold (Fraction)', kind: 'fraction', min: 0, max: 1, step: 0.05, help: 'Fraction from 0 to 1 used to flag low-capacity dates.' }
+      ];
+    }
+
+    function normalizeApprovalCriteriaKey_(value){
+      return String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+
+    function getApprovalCriteriaSpecByLabel_(label){
+      const normalized = normalizeApprovalCriteriaKey_(label);
+      return approvalCriteriaSpecs_().find(spec => normalizeApprovalCriteriaKey_(spec.label) === normalized) || null;
+    }
+
+    function approvalCriteriaLooksLikeDate_(value){
+      const raw = String(value == null ? '' : value).trim();
+      if (!raw) return false;
+      return /^\d{4}-\d{2}-\d{2}$/.test(raw) || /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(raw);
+    }
+
+    function normalizeApprovalCriteriaValueForEditor_(label, value){
+      const spec = getApprovalCriteriaSpecByLabel_(label);
+      const raw = String(value == null ? '' : value).trim();
+      if (!spec || !raw) return raw;
+      if (spec.kind === 'date') {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+        const parsed = new Date(raw);
+        if (!isNaN(parsed)) {
+          const y = parsed.getFullYear();
+          const m = String(parsed.getMonth() + 1).padStart(2, '0');
+          const d = String(parsed.getDate()).padStart(2, '0');
+          return `${y}-${m}-${d}`;
+        }
+        return raw;
+      }
+      if (spec.kind === 'number') {
+        if (approvalCriteriaLooksLikeDate_(raw)) return String(spec.defaultValue || '');
+        const num = Number(raw);
+        return Number.isFinite(num) ? String(Math.trunc(num)) : String(spec.defaultValue || '');
+      }
+      if (spec.kind === 'fraction') {
+        if (approvalCriteriaLooksLikeDate_(raw)) return String(spec.defaultValue || '');
+        const num = Number(raw);
+        return Number.isFinite(num) ? String(num) : String(spec.defaultValue || '');
+      }
+      return raw;
+    }
+
+    function normalizeApprovalCriteriaRowsForEditor_(rows, headers, sectionKey){
+      const list = normalizeConfigRows_(rows, Array.isArray(headers) ? headers.length : 0);
+      if (String(sectionKey || '').trim() !== 'approvalCriteria') return list;
+      return list.map(src => {
+        const row = src.slice();
+        const label = String(row[0] || '').trim();
+        row[1] = normalizeApprovalCriteriaValueForEditor_(label, row[1]);
+        return row;
+      });
+    }
+
+    function buildApprovalCriteriaEditorMeta_(){
+      if (CONFIG_STATE.key !== 'approvalCriteria') return null;
+      const specs = approvalCriteriaSpecs_();
+      return {
+        kind: 'approvalCriteria',
+        indexes: { key: 0, value: 1 },
+        labels: specs.map(spec => spec.label),
+        specsByKey: specs.reduce((out, spec) => {
+          out[normalizeApprovalCriteriaKey_(spec.label)] = spec;
+          return out;
+        }, Object.create(null))
+      };
+    }
+
+    function getConfigSectionGuide_(sectionKey){
+      const guides = {
+        approvalCriteria: {
+          title: 'Portal-wide request limits',
+          body: 'These settings control request windows and thresholds across the adjuster experience. Only edit values; setting names are fixed to prevent accidental breakage. This section also includes the controlled site restart action.'
+        },
+        adjusterLeaveRules: {
+          title: 'Who can submit which request types',
+          body: 'Use one row per department or bucket override. PTO stays available by default, so this table is only for additional request types and whether they auto-approve.'
+        },
+        availabilityCountingRules: {
+          title: 'What consumes staffing capacity',
+          body: 'Define which request types should count against daily availability. Use ALL only when the rule should apply everywhere; otherwise provide a matching scope value.'
+        },
+        timeOffTypes: {
+          title: 'Master request catalog',
+          body: 'This editor manages only the top-level time-off types. Use Leave Subtypes for leave reasons and the other catalogs for subtype-driven request reasons.'
+        },
+        leaveTypes: {
+          title: 'Leave-only shortcut',
+          body: 'This editor updates only the Leave row in the shared time-off catalog. Use it when you want to manage leave subtypes without touching the rest of the catalog.'
+        },
+        callOffTypes: {
+          title: 'Call-off reasons',
+          body: 'These values are used to recognize and normalize call-off entries. Keep the list concise and operationally meaningful.'
+        },
+        occurrences: {
+          title: 'Occurrence matching catalog',
+          body: 'Occurrence types and subtypes drive attendance counting and related reports. Add only reasons that should influence occurrence tracking. Leave the subtype blank on a Call-Off row when every call-off should count.'
+        },
+        occurrenceCounts: {
+          title: 'Occurrence warning thresholds',
+          body: 'Each row maps a count threshold to the warning text shown to managers. Keep thresholds ordered and easy to understand.'
+        },
+        bucketCapacity: {
+          title: 'Daily availability limits',
+          body: 'Bucket capacity controls how many people can be off on a day. Use date-level overrides when the default bucket value is not enough.'
+        },
+        holidays: {
+          title: 'Company holidays',
+          body: 'These dates affect calendar behavior and staffing calculations. Keep them current before the request window opens.'
+        }
+      };
+      return guides[String(sectionKey || '').trim()] || null;
+    }
+
+    function renderConfigHelp_(){
+      const host = document.getElementById('configHelp');
+      if (!host) return;
+      const guide = getConfigSectionGuide_(CONFIG_STATE.key);
+      if (!guide) {
+        host.innerHTML = '';
+        host.classList.add('is-hidden');
+        return;
+      }
+      host.innerHTML = `<div class="config-help-title">${escapeHtml(guide.title)}</div><p class="config-help-body">${escapeHtml(guide.body)}</p>`;
+      host.classList.remove('is-hidden');
+    }
+
+    function renderConfigValidation_(){
+      const host = document.getElementById('configValidation');
+      if (!host) return;
+      const errors = (CONFIG_VALIDATION && Array.isArray(CONFIG_VALIDATION.errors)) ? CONFIG_VALIDATION.errors : [];
+      if (!errors.length) {
+        host.innerHTML = '';
+        host.style.display = 'none';
+        return;
+      }
+      host.innerHTML = `<strong>Fix these issues before saving</strong><ul>${errors.map((err, index) => `<li><button type="button" data-config-error-index="${index}">${escapeHtml(err.message || '')}</button></li>`).join('')}</ul>`;
+      host.style.display = 'block';
+    }
+    function focusConfigError_(errorIndex){
+      const errors = (CONFIG_VALIDATION && Array.isArray(CONFIG_VALIDATION.errors)) ? CONFIG_VALIDATION.errors : [];
+      const err = errors[Number(errorIndex)];
+      if (!err) return;
+      const row = Number(err.row);
+      const col = Number(err.col);
+      const wrap = document.getElementById('configTableWrap');
+      if (!wrap || !Number.isInteger(row) || !Number.isInteger(col)) return;
+      const table = wrap.querySelector('table');
+      if (!table || !table.tBodies[0] || !table.tBodies[0].rows[row]) return;
+      const cell = table.tBodies[0].rows[row].cells[col];
+      const focusTarget = cell ? cell.querySelector('input, select, button, textarea') : null;
+      if (cell) cell.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      if (focusTarget && typeof focusTarget.focus === 'function') focusTarget.focus();
+    }
+    function openConfigHome_(){
+      if (!canLeaveConfigEditor_('the configuration home')) return;
+      clearError();
+      openPanel('config');
+      setActiveBtn('btnConfig');
+      CONFIG_STATE = { key: '', title: 'Configuration', headers: [], rows: [], dirty: false, editorOptions: {}, actionState: {} };
+      CONFIG_VALIDATION = { errors: [] };
+      clearConfigUndo_();
+      document.getElementById('configTitle').textContent = 'Configuration';
+      renderConfigNavRail_();
+      renderConfigHelp_();
+      renderConfigValidation_();
+      renderConfigOverview_();
+      updateConfigActionButtons_();
+      updateConfigSaveMeta_();
+      configStatus('Choose a configuration section to edit.');
+    }
+
+    function rowIsBlank_(row){
+      return !(Array.isArray(row) ? row : []).some(v => String(v == null ? '' : v).trim() !== '');
+    }
+
+    function validateConfigRows_(key, headers, rows){
+      const errors = [];
+      const list = Array.isArray(rows) ? rows : [];
+      if (key === 'adjusterLeaveRules') {
+        const meta = buildAdjusterLeaveRulesEditorMeta_();
+        list.forEach((row, index) => {
+          if (rowIsBlank_(row)) return;
+          const scope = meta && meta.indexes.scope >= 0 ? String(row[meta.indexes.scope] || '').trim() : '';
+          const scopeValue = meta && meta.indexes.scopeValue >= 0 ? String(row[meta.indexes.scopeValue] || '').trim() : '';
+          const type = meta && meta.indexes.type >= 0 ? String(row[meta.indexes.type] || '').trim() : '';
+          const autoApprove = meta && meta.indexes.autoApprove >= 0 ? String(row[meta.indexes.autoApprove] || '').trim() : '';
+          if (!scope) errors.push({ row: index, col: meta.indexes.scope, message: `Row ${index + 1}: Scope is required.` });
+          if (!scopeValue) errors.push({ row: index, col: meta.indexes.scopeValue, message: `Row ${index + 1}: Scope Value is required.` });
+          if (!type) errors.push({ row: index, col: meta.indexes.type, message: `Row ${index + 1}: Request Type is required.` });
+          if (!autoApprove) errors.push({ row: index, col: meta.indexes.autoApprove, message: `Row ${index + 1}: Auto Approve must be TRUE or FALSE.` });
+        });
+      } else if (key === 'availabilityCountingRules') {
+        const meta = buildAvailabilityEditorMeta_();
+        list.forEach((row, index) => {
+          if (rowIsBlank_(row)) return;
+          const scope = meta && meta.indexes.scope >= 0 ? String(row[meta.indexes.scope] || '').trim() : '';
+          const scopeValue = meta && meta.indexes.scopeValue >= 0 ? String(row[meta.indexes.scopeValue] || '').trim() : '';
+          const type = meta && meta.indexes.type >= 0 ? String(row[meta.indexes.type] || '').trim() : '';
+          const countValue = meta && meta.indexes.count >= 0 ? String(row[meta.indexes.count] || '').trim() : '';
+          const countPtoValue = meta && meta.indexes.countPto >= 0 ? String(row[meta.indexes.countPto] || '').trim() : '';
+          if (!scope) errors.push({ row: index, col: meta.indexes.scope, message: `Row ${index + 1}: Scope is required.` });
+          if ((scope === 'BUCKET' || scope === 'DEPARTMENT') && !scopeValue) {
+            errors.push({ row: index, col: meta.indexes.scopeValue, message: `Row ${index + 1}: Scope Value is required when Scope is ${scope}.` });
+          }
+          if (!type) errors.push({ row: index, col: meta.indexes.type, message: `Row ${index + 1}: Type is required.` });
+          if (!countValue) errors.push({ row: index, col: meta.indexes.count, message: `Row ${index + 1}: Count Against Availability must be TRUE or FALSE.` });
+          if (meta && meta.indexes.countPto >= 0 && !countPtoValue) {
+            errors.push({ row: index, col: meta.indexes.countPto, message: `Row ${index + 1}: Count Against PTO must be TRUE or FALSE.` });
+          }
+        });
+      } else if (key === 'approvalCriteria') {
+        const meta = buildApprovalCriteriaEditorMeta_();
+        list.forEach((row, index) => {
+          const label = String(row[0] || '').trim();
+          const spec = getApprovalCriteriaSpecByLabel_(label);
+          const value = String(row[1] == null ? '' : row[1]).trim();
+          if (!spec) {
+            errors.push({ row: index, col: 0, message: `Row ${index + 1}: Unknown approval setting.` });
+            return;
+          }
+          if (spec.kind === 'date' && value) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+              errors.push({ row: index, col: 1, message: `${spec.label} must use YYYY-MM-DD format or be blank.` });
+            }
+          } else if (spec.kind === 'fraction') {
+            const num = Number(value);
+            if (!value || !isFinite(num) || num < 0 || num > 1) {
+              errors.push({ row: index, col: 1, message: `${spec.label} must be a number between 0 and 1.` });
+            }
+          } else if (spec.kind === 'number') {
+            const num = Number(value);
+            if (!value || !isFinite(num) || num < 0 || Math.floor(num) !== num) {
+              errors.push({ row: index, col: 1, message: `${spec.label} must be a whole number that is 0 or greater.` });
+            }
+          }
+        });
+      }
+      return { errors };
+    }
+
+    function buildAvailabilityEditorMeta_(){
+      if (CONFIG_STATE.key !== 'availabilityCountingRules') return null;
+      const headers = Array.isArray(CONFIG_STATE.headers) ? CONFIG_STATE.headers : [];
+      const rows = Array.isArray(CONFIG_STATE.rows) ? CONFIG_STATE.rows : [];
+      const options = (CONFIG_STATE.editorOptions && typeof CONFIG_STATE.editorOptions === 'object') ? CONFIG_STATE.editorOptions : {};
+      const headerKeys = headers.map(normalizeConfigHeaderKey_);
+      const iScope = headerKeys.indexOf('scope');
+      const iScopeValue = headerKeys.indexOf('scopevalue');
+      const iType = headerKeys.indexOf('type');
+      const iSubtype = headerKeys.indexOf('subtype');
+      const iCount = headerKeys.indexOf('countagainstavailability');
+      const iCountPto = headerKeys.indexOf('countagainstpto');
+
+      const buckets = [];
+      const departments = [];
+      const types = [];
+      const subtypesByType = {};
+
+      (options.buckets || []).forEach(v => buckets.push(String(v || '').trim()));
+      (options.departments || []).forEach(v => departments.push(String(v || '').trim()));
+      (options.types || []).forEach(v => types.push(String(v || '').trim()));
+      Object.keys(options.subtypesByType || {}).forEach(typeKey => {
+        const t = String(typeKey || '').trim();
+        if (!t) return;
+        subtypesByType[t] = uniqueSortedStrings_(options.subtypesByType[typeKey] || []);
+      });
+
+      rows.forEach(row => {
+        const scope = iScope >= 0 ? resolveAvailabilityScopeValue_(row[iScope]) : 'ALL';
+        const scopeValue = iScopeValue >= 0 ? String(row[iScopeValue] || '').trim() : '';
+        const split = splitConfigTypeSubtype_(iType >= 0 ? row[iType] : '');
+        const type = String(split.type || '').trim();
+        const subtypeRaw = iSubtype >= 0 ? String(row[iSubtype] || '').trim() : '';
+        const subtype = subtypeRaw || String(split.subtype || '').trim();
+
+        if (scope === 'BUCKET' && scopeValue) buckets.push(scopeValue);
+        if (scope === 'DEPARTMENT' && scopeValue) departments.push(scopeValue);
+        if (type) types.push(type);
+        if (type && subtype) {
+          if (!Array.isArray(subtypesByType[type])) subtypesByType[type] = [];
+          subtypesByType[type].push(subtype);
+        }
+      });
+
+      const cleanTypes = uniqueSortedStrings_(['*'].concat(types));
+      const cleanBuckets = uniqueSortedStrings_(buckets);
+      const cleanDepartments = uniqueSortedStrings_(departments);
+      Object.keys(subtypesByType).forEach(type => {
+        subtypesByType[type] = uniqueSortedStrings_(subtypesByType[type] || []);
+      });
+
+      return {
+        kind: 'availabilityCountingRules',
+        indexes: { scope: iScope, scopeValue: iScopeValue, type: iType, subtype: iSubtype, count: iCount, countPto: iCountPto },
+        scopes: ['ALL', 'DEPARTMENT', 'BUCKET'],
+        countValues: ['TRUE', 'FALSE'],
+        countPtoValues: ['TRUE', 'FALSE'],
+        buckets: cleanBuckets,
+        departments: cleanDepartments,
+        types: cleanTypes,
+        subtypesByType: subtypesByType
+      };
+    }
+
+    function buildAdjusterLeaveRulesEditorMeta_(){
+      if (CONFIG_STATE.key !== 'adjusterLeaveRules') return null;
+      const headers = Array.isArray(CONFIG_STATE.headers) ? CONFIG_STATE.headers : [];
+      const options = (CONFIG_STATE.editorOptions && typeof CONFIG_STATE.editorOptions === 'object') ? CONFIG_STATE.editorOptions : {};
+      const headerKeys = headers.map(normalizeConfigHeaderKey_);
+      const leaveTypeIndex = headerKeys.indexOf('leavetype') >= 0 ? headerKeys.indexOf('leavetype') : headerKeys.indexOf('type');
+      return {
+        kind: 'adjusterLeaveRules',
+        indexes: {
+          scope: headerKeys.indexOf('scope'),
+          scopeValue: headerKeys.indexOf('scopevalue'),
+          type: leaveTypeIndex,
+          autoApprove: headerKeys.indexOf('autoapprove')
+        },
+        scopes: Array.isArray(options.scopes) && options.scopes.length ? options.scopes.slice() : ['DEPARTMENT', 'BUCKET'],
+        autoApproveValues: Array.isArray(options.autoApproveValues) && options.autoApproveValues.length ? options.autoApproveValues.slice() : ['TRUE', 'FALSE'],
+        buckets: uniqueSortedStrings_(options.buckets || []),
+        departments: uniqueSortedStrings_(options.departments || []),
+        leaveTypes: uniqueSortedStrings_(options.leaveTypes || [])
+      };
+    }
+
+    function buildOccurrenceEditorMeta_(){
+      if (CONFIG_STATE.key !== 'occurrences') return null;
+      const headers = Array.isArray(CONFIG_STATE.headers) ? CONFIG_STATE.headers : [];
+      const rows = Array.isArray(CONFIG_STATE.rows) ? CONFIG_STATE.rows : [];
+      const options = (CONFIG_STATE.editorOptions && typeof CONFIG_STATE.editorOptions === 'object') ? CONFIG_STATE.editorOptions : {};
+      const headerKeys = headers.map(normalizeConfigHeaderKey_);
+      const iType = headerKeys.indexOf('type');
+      const iSubtype = headerKeys.indexOf('subtype') >= 0 ? headerKeys.indexOf('subtype') : headerKeys.indexOf('subtype1');
+
+      const types = [];
+      const subtypesByType = {};
+
+      (options.types || []).forEach(v => types.push(String(v || '').trim()));
+      Object.keys(options.subtypesByType || {}).forEach(typeKey => {
+        const cleanType = String(typeKey || '').trim();
+        if (!cleanType) return;
+        subtypesByType[cleanType] = uniqueSortedStrings_(options.subtypesByType[typeKey] || []);
+      });
+
+      rows.forEach(row => {
+        const split = splitConfigTypeSubtype_(iType >= 0 ? row[iType] : '');
+        const type = String(split.type || '').trim();
+        const subtypeRaw = iSubtype >= 0 ? String(row[iSubtype] || '').trim() : '';
+        const subtype = subtypeRaw || String(split.subtype || '').trim();
+        if (!type) return;
+        types.push(type);
+        if (subtype) {
+          if (!Array.isArray(subtypesByType[type])) subtypesByType[type] = [];
+          subtypesByType[type].push(subtype);
+        }
+      });
+
+      Object.keys(subtypesByType).forEach(type => {
+        subtypesByType[type] = uniqueSortedStrings_(subtypesByType[type] || []);
+      });
+
+      return {
+        kind: 'occurrences',
+        indexes: { type: iType, subtype: iSubtype },
+        types: uniqueSortedStrings_(types),
+        subtypesByType: subtypesByType
+      };
+    }
+
+    function buildSelectEditor_(choices, currentValue, includeBlank, blankLabel){
+      const sel = document.createElement('select');
+      sel.className = 'cfg-input';
+      const normalizedChoices = [];
+      const seen = new Set();
+      (Array.isArray(choices) ? choices : []).forEach(v => {
+        const clean = String(v || '').trim();
+        const key = clean.toLowerCase();
+        if (!clean || seen.has(key)) return;
+        seen.add(key);
+        normalizedChoices.push(clean);
+      });
+      const current = String(currentValue == null ? '' : currentValue).trim();
+      const options = [];
+      if (includeBlank) options.push({ value: '', label: String(blankLabel || '-- Select --') });
+      normalizedChoices.forEach(v => options.push({ value: v, label: v }));
+      if (current && !options.some(o => String(o.value || '') === current)) {
+        options.push({ value: current, label: current });
+      }
+      options.forEach(opt => {
+        const node = document.createElement('option');
+        node.value = String(opt.value || '');
+        node.textContent = String(opt.label || '');
+        if (node.value === current) node.selected = true;
+        sel.appendChild(node);
+      });
+      return sel;
+    }
+
+    function buildConfigCellEditor_(rowIndex, colIndex, editorMeta){
+      const row = CONFIG_STATE.rows[rowIndex] || [];
+      const currentValue = String(row[colIndex] == null ? '' : row[colIndex]);
+      const validationErrors = (CONFIG_VALIDATION && Array.isArray(CONFIG_VALIDATION.errors))
+        ? CONFIG_VALIDATION.errors
+        : [];
+      const hasCellError = validationErrors.some(err => Number(err.row) === rowIndex && Number(err.col) === colIndex);
+      if (!editorMeta) {
+        const inp = document.createElement('input');
+        inp.className = 'cfg-input';
+        if (hasCellError) inp.classList.add('cfg-input-invalid');
+        inp.value = currentValue;
+        inp.addEventListener('input', () => {
+          CONFIG_STATE.rows[rowIndex][colIndex] = inp.value;
+          setConfigDirty(true);
+        });
+        return inp;
+      }
+
+      if (editorMeta.kind === 'approvalCriteria') {
+        const rowLabel = String(row[editorMeta.indexes.key] || '').trim();
+        const spec = getApprovalCriteriaSpecByLabel_(rowLabel);
+        if (colIndex === editorMeta.indexes.key) {
+          const readonly = document.createElement('div');
+          readonly.className = 'cfg-input-readonly';
+          readonly.textContent = rowLabel;
+          return readonly;
+        }
+        const input = document.createElement('input');
+        input.className = 'cfg-input';
+        if (hasCellError) input.classList.add('cfg-input-invalid');
+        input.value = currentValue;
+        if (spec && spec.kind === 'date') {
+          input.type = 'date';
+        } else if (spec && (spec.kind === 'number' || spec.kind === 'fraction')) {
+          input.type = 'number';
+          if (spec.min != null) input.min = String(spec.min);
+          if (spec.max != null) input.max = String(spec.max);
+          if (spec.step != null) input.step = String(spec.step);
+        }
+        if (spec && spec.help) input.title = spec.help;
+        input.addEventListener('input', () => {
+          CONFIG_STATE.rows[rowIndex][colIndex] = input.value;
+          setConfigDirty(true);
+        });
+        return input;
+      }
+
+      if (editorMeta.kind === 'adjusterLeaveRules') {
+        const idx = editorMeta.indexes;
+        const roleByCol = Object.create(null);
+        if (idx.scope >= 0) roleByCol[idx.scope] = 'scope';
+        if (idx.scopeValue >= 0) roleByCol[idx.scopeValue] = 'scopeValue';
+        if (idx.type >= 0) roleByCol[idx.type] = 'type';
+        if (idx.autoApprove >= 0) roleByCol[idx.autoApprove] = 'autoApprove';
+        const role = roleByCol[colIndex] || '';
+
+        if (role === 'scope') {
+          const currentScope = resolveAvailabilityScopeValue_(currentValue || 'DEPARTMENT');
+          const sel = buildSelectEditor_(editorMeta.scopes, currentScope === 'ALL' ? 'DEPARTMENT' : currentScope, false);
+          if (hasCellError) sel.classList.add('cfg-input-invalid');
+          sel.addEventListener('change', () => {
+            CONFIG_STATE.rows[rowIndex][colIndex] = String(sel.value || 'DEPARTMENT');
+            if (idx.scopeValue >= 0) CONFIG_STATE.rows[rowIndex][idx.scopeValue] = '';
+            setConfigDirty(true);
+            renderConfigTable();
+          });
+          return sel;
+        }
+
+        if (role === 'scopeValue') {
+          const scope = resolveAvailabilityScopeValue_(row[idx.scope]);
+          const choices = scope === 'BUCKET' ? editorMeta.buckets : editorMeta.departments;
+          const sel = buildSelectEditor_(choices, currentValue, true, '-- Select --');
+          if (hasCellError) sel.classList.add('cfg-input-invalid');
+          sel.addEventListener('change', () => {
+            CONFIG_STATE.rows[rowIndex][colIndex] = sel.value;
+            setConfigDirty(true);
+          });
+          return sel;
+        }
+
+        if (role === 'autoApprove') {
+          const normalized = toUpperBoolString_(currentValue || 'FALSE');
+          const sel = buildSelectEditor_(editorMeta.autoApproveValues, normalized, false);
+          if (hasCellError) sel.classList.add('cfg-input-invalid');
+          sel.addEventListener('change', () => {
+            CONFIG_STATE.rows[rowIndex][colIndex] = toUpperBoolString_(sel.value || 'FALSE');
+            setConfigDirty(true);
+          });
+          return sel;
+        }
+
+        if (role === 'type') {
+          const sel = buildSelectEditor_(editorMeta.leaveTypes, currentValue, true, '-- Select --');
+          if (hasCellError) sel.classList.add('cfg-input-invalid');
+          sel.addEventListener('change', () => {
+            CONFIG_STATE.rows[rowIndex][colIndex] = sel.value;
+            setConfigDirty(true);
+          });
+          return sel;
+        }
+
+        const inp = document.createElement('input');
+        inp.className = 'cfg-input';
+        if (hasCellError) inp.classList.add('cfg-input-invalid');
+        inp.value = currentValue;
+        inp.addEventListener('input', () => {
+          CONFIG_STATE.rows[rowIndex][colIndex] = inp.value;
+          setConfigDirty(true);
+        });
+        return inp;
+      }
+
+      if (editorMeta.kind === 'occurrences') {
+        const idx = editorMeta.indexes || {};
+        const roleByCol = Object.create(null);
+        if (idx.type >= 0) roleByCol[idx.type] = 'type';
+        if (idx.subtype >= 0) roleByCol[idx.subtype] = 'subtype';
+        const role = roleByCol[colIndex] || '';
+
+        if (role === 'type') {
+          const split = splitConfigTypeSubtype_(currentValue);
+          const selectedType = String(split.type || currentValue || '').trim();
+          const sel = buildSelectEditor_(editorMeta.types, selectedType, true, '-- Select type --');
+          if (hasCellError) sel.classList.add('cfg-input-invalid');
+          sel.addEventListener('change', () => {
+            CONFIG_STATE.rows[rowIndex][colIndex] = sel.value;
+            if (idx.subtype >= 0) {
+              const subtypeCurrent = String(CONFIG_STATE.rows[rowIndex][idx.subtype] || '').trim();
+              const subtypeOptions = uniqueSortedStrings_(editorMeta.subtypesByType[sel.value] || []);
+              if (subtypeCurrent && subtypeOptions.indexOf(subtypeCurrent) < 0) {
+                CONFIG_STATE.rows[rowIndex][idx.subtype] = '';
+              }
+            }
+            setConfigDirty(true);
+            renderConfigTable();
+          });
+          return sel;
+        }
+
+        if (role === 'subtype') {
+          const split = splitConfigTypeSubtype_(row[idx.type]);
+          const typeValue = String(split.type || row[idx.type] || '').trim();
+          const subtypeValue = String(currentValue || split.subtype || '').trim();
+          const sel = buildSelectEditor_(editorMeta.subtypesByType[typeValue] || [], subtypeValue, true, '-- Base type only --');
+          if (hasCellError) sel.classList.add('cfg-input-invalid');
+          sel.addEventListener('change', () => {
+            CONFIG_STATE.rows[rowIndex][colIndex] = sel.value;
+            setConfigDirty(true);
+          });
+          return sel;
+        }
+      }
+
+      const availabilityMeta = editorMeta.kind === 'availabilityCountingRules' ? editorMeta : null;
+      if (!availabilityMeta) {
+        const fallback = document.createElement('input');
+        fallback.className = 'cfg-input';
+        if (hasCellError) fallback.classList.add('cfg-input-invalid');
+        fallback.value = currentValue;
+        fallback.addEventListener('input', () => {
+          CONFIG_STATE.rows[rowIndex][colIndex] = fallback.value;
+          setConfigDirty(true);
+        });
+        return fallback;
+      }
+
+      const idx = availabilityMeta.indexes;
+      const roleByCol = Object.create(null);
+      if (idx.scope >= 0) roleByCol[idx.scope] = 'scope';
+      if (idx.scopeValue >= 0) roleByCol[idx.scopeValue] = 'scopeValue';
+      if (idx.type >= 0) roleByCol[idx.type] = 'type';
+      if (idx.subtype >= 0) roleByCol[idx.subtype] = 'subtype';
+      if (idx.count >= 0) roleByCol[idx.count] = 'count';
+      if (idx.countPto >= 0) roleByCol[idx.countPto] = 'countPto';
+      const role = roleByCol[colIndex] || '';
+
+      if (!role) {
+        const fallback = document.createElement('input');
+        fallback.className = 'cfg-input';
+        fallback.value = currentValue;
+        fallback.addEventListener('input', () => {
+          CONFIG_STATE.rows[rowIndex][colIndex] = fallback.value;
+          setConfigDirty(true);
+        });
+        return fallback;
+      }
+
+      if (role === 'scope') {
+        const currentScope = resolveAvailabilityScopeValue_(currentValue || 'ALL');
+        const sel = buildSelectEditor_(availabilityMeta.scopes, currentScope, false);
+        if (hasCellError) sel.classList.add('cfg-input-invalid');
+        sel.addEventListener('change', () => {
+          CONFIG_STATE.rows[rowIndex][colIndex] = String(sel.value || 'ALL');
+          if (idx.scopeValue >= 0 && String(sel.value || 'ALL') === 'ALL') {
+            CONFIG_STATE.rows[rowIndex][idx.scopeValue] = '';
+          }
+          setConfigDirty(true);
+          renderConfigTable();
+        });
+        return sel;
+      }
+
+      if (role === 'scopeValue') {
+        const scope = resolveAvailabilityScopeValue_(row[idx.scope]);
+        const options = scope === 'BUCKET'
+          ? availabilityMeta.buckets
+          : (scope === 'DEPARTMENT' ? availabilityMeta.departments : []);
+        const blankLabel = scope === 'ALL'
+          ? '-- Not required for ALL --'
+          : '-- Select --';
+        const sel = buildSelectEditor_(options, currentValue, true, blankLabel);
+        if (hasCellError) sel.classList.add('cfg-input-invalid');
+        sel.addEventListener('change', () => {
+          CONFIG_STATE.rows[rowIndex][colIndex] = sel.value;
+          setConfigDirty(true);
+        });
+        return sel;
+      }
+
+      if (role === 'type') {
+        const split = splitConfigTypeSubtype_(currentValue);
+        const selectedType = String(split.type || currentValue || '').trim();
+        const sel = buildSelectEditor_(availabilityMeta.types, selectedType, true, '-- Any Type (*) --');
+        if (hasCellError) sel.classList.add('cfg-input-invalid');
+        sel.addEventListener('change', () => {
+          CONFIG_STATE.rows[rowIndex][colIndex] = sel.value;
+          if (idx.subtype >= 0) {
+            const subtypeCurrent = String(CONFIG_STATE.rows[rowIndex][idx.subtype] || '').trim();
+            const subtypeOptions = uniqueSortedStrings_((availabilityMeta.subtypesByType[sel.value] || []).concat(['*']));
+            if (subtypeCurrent && subtypeCurrent !== '*' && subtypeOptions.indexOf(subtypeCurrent) < 0) {
+              CONFIG_STATE.rows[rowIndex][idx.subtype] = '';
+            }
+          }
+          setConfigDirty(true);
+          renderConfigTable();
+        });
+        return sel;
+      }
+
+      if (role === 'subtype') {
+        const split = splitConfigTypeSubtype_(row[idx.type]);
+        const typeValue = String(split.type || row[idx.type] || '').trim();
+        const baseOptions = uniqueSortedStrings_((availabilityMeta.subtypesByType[typeValue] || []).concat(['*']));
+        const normalizedCurrent = String(currentValue || split.subtype || '').trim();
+        const sel = buildSelectEditor_(baseOptions, normalizedCurrent, true, '-- Any Subtype --');
+        if (hasCellError) sel.classList.add('cfg-input-invalid');
+        sel.addEventListener('change', () => {
+          CONFIG_STATE.rows[rowIndex][colIndex] = sel.value;
+          setConfigDirty(true);
+        });
+        return sel;
+      }
+
+      if (role === 'count') {
+        const normalized = toUpperBoolString_(currentValue || 'TRUE');
+        const sel = buildSelectEditor_(availabilityMeta.countValues, normalized, false);
+        if (hasCellError) sel.classList.add('cfg-input-invalid');
+        sel.addEventListener('change', () => {
+          CONFIG_STATE.rows[rowIndex][colIndex] = toUpperBoolString_(sel.value);
+          setConfigDirty(true);
+        });
+        return sel;
+      }
+
+      if (role === 'countPto') {
+        const fallbackValue = String(row[idx.count] || 'TRUE').trim() || 'TRUE';
+        const normalized = toUpperBoolString_(currentValue || fallbackValue);
+        const sel = buildSelectEditor_(availabilityMeta.countPtoValues, normalized, false);
+        if (hasCellError) sel.classList.add('cfg-input-invalid');
+        sel.addEventListener('change', () => {
+          CONFIG_STATE.rows[rowIndex][colIndex] = toUpperBoolString_(sel.value);
+          setConfigDirty(true);
+        });
+        return sel;
+      }
+
+      const inp = document.createElement('input');
+      inp.className = 'cfg-input';
+      if (hasCellError) inp.classList.add('cfg-input-invalid');
+      inp.value = currentValue;
+      inp.addEventListener('input', () => {
+        CONFIG_STATE.rows[rowIndex][colIndex] = inp.value;
+        setConfigDirty(true);
+      });
+      return inp;
+    }
+
+    function renderConfigTable(){
+      const wrap = document.getElementById('configTableWrap');
+      wrap.innerHTML = '';
+      const headers = Array.isArray(CONFIG_STATE.headers) ? CONFIG_STATE.headers : [];
+      if (!headers.length) {
+        wrap.innerHTML = '<div class="empty-config">This section has no headers.</div>';
+        setConfigDirty(false);
+        return;
+      }
+      const rows = normalizeOccurrenceRowsForEditor_(
+        normalizeApprovalCriteriaRowsForEditor_(
+          normalizeAvailabilityRuleRowsForEditor_(CONFIG_STATE.rows, headers, CONFIG_STATE.key),
+          headers,
+          CONFIG_STATE.key
+        ),
+        headers,
+        CONFIG_STATE.key
+      );
+      CONFIG_STATE.rows = rows;
+      const editorMeta = buildApprovalCriteriaEditorMeta_() || buildAvailabilityEditorMeta_() || buildAdjusterLeaveRulesEditorMeta_() || buildOccurrenceEditorMeta_();
+      CONFIG_VALIDATION = validateConfigRows_(CONFIG_STATE.key, headers, rows);
+      renderConfigHelp_();
+      renderConfigValidation_();
+
+      const table = document.createElement('table');
+      table.className = 'cfg-table';
+      const thead = document.createElement('thead');
+      const headRow = document.createElement('tr');
+      headers.forEach(h => {
+        const th = document.createElement('th');
+        th.textContent = String(h || '');
+        headRow.appendChild(th);
+      });
+      const thAct = document.createElement('th');
+      thAct.textContent = 'Actions';
+      headRow.appendChild(thAct);
+      thead.appendChild(headRow);
+      table.appendChild(thead);
+
+      const tbody = document.createElement('tbody');
+      rows.forEach((row, r) => {
+        const tr = document.createElement('tr');
+        headers.forEach((_, c) => {
+          const td = document.createElement('td');
+          td.appendChild(buildConfigCellEditor_(r, c, editorMeta));
+          tr.appendChild(td);
+        });
+        const tdAct = document.createElement('td');
+        if (CONFIG_STATE.key !== 'approvalCriteria') {
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.className = 'cfg-remove';
+          rm.textContent = 'Remove';
+          rm.addEventListener('click', () => removeConfigRow(r));
+          tdAct.appendChild(rm);
+        } else {
+          tdAct.textContent = '';
+        }
+        tr.appendChild(tdAct);
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      wrap.appendChild(table);
+      updateConfigUndoButton_();
+      updateConfigActionButtons_();
+    }
+    function loadConfigSection(sectionKey){
+      const key = String(sectionKey || '').trim();
+      if (!key) return;
+      if (CONFIG_STATE.dirty && CONFIG_STATE.key && CONFIG_STATE.key !== key) {
+        const ok = window.confirm('You have unsaved changes in ' + CONFIG_STATE.title + '. Switch sections and discard those edits?');
+        if (!ok) {
+          closeConfigMenu();
+          return;
+        }
+      }
+      openPanel('config');
+      setActiveBtn('btnConfig');
+      configStatus('Loading ' + key + '...');
+      setBusy(true, 'Loading configuration data...');
+      google.script.run
+        .withSuccessHandler((res) => {
+          setBusy(false);
+          const data = (res && typeof res === 'object') ? res : {};
+          const headers = Array.isArray(data.headers) ? data.headers.map(v => String(v == null ? '' : v)) : [];
+          CONFIG_STATE = {
+            key: String(data.key || key),
+            title: String(data.title || 'Configuration'),
+            headers: headers,
+            rows: normalizeOccurrenceRowsForEditor_(
+              normalizeApprovalCriteriaRowsForEditor_(
+                normalizeAvailabilityRuleRowsForEditor_(data.rows, headers, String(data.key || key)),
+                headers,
+                String(data.key || key)
+              ),
+              headers,
+              String(data.key || key)
+            ),
+            dirty: false,
+            editorOptions: (data.editorOptions && typeof data.editorOptions === 'object') ? data.editorOptions : {},
+            actionState: (data.actionState && typeof data.actionState === 'object') ? data.actionState : {}
+          };
+          CONFIG_DIRTY_MAP[CONFIG_STATE.key] = false;
+          clearConfigUndo_();
+          try {
+            document.getElementById('configTitle').textContent = CONFIG_STATE.title;
+            renderConfigNavRail_();
+            renderConfigTable();
+            setConfigDirty(false);
+            configStatus(`Loaded ${CONFIG_STATE.rows.length} row(s) from ${String(data.sheetName || CONFIG_STATE.title)}.`);
+            updateConfigSaveMeta_();
+            appendAdminActivity_('Loaded configuration section: ' + CONFIG_STATE.title);
+          } catch (renderErr) {
+            console.error('Configuration render failed:', renderErr);
+            configStatus((renderErr && renderErr.message) ? renderErr.message : 'Configuration render failed.', true);
+          }
+        })
+        .withFailureHandler((err) => {
+          setBusy(false);
+          configStatus((err && err.message) ? err.message : String(err || 'Failed to load configuration.'), true);
+        })
+        .adminGetConfigSectionData(key);
+    }
+    function openConfigEditor(sectionKey){
+      closeConfigMenu();
+      clearError();
+      loadConfigSection(sectionKey);
+    }
+    function reloadConfigSection(){
+      if (!CONFIG_STATE.key) {
+        configStatus('Choose a configuration section first.', true);
+        return;
+      }
+      if (CONFIG_STATE.dirty) {
+        const ok = window.confirm('Reloading will discard unsaved configuration changes. Continue?');
+        if (!ok) return;
+      }
+      loadConfigSection(CONFIG_STATE.key);
+    }
+    function addConfigRow(){
+      const headers = Array.isArray(CONFIG_STATE.headers) ? CONFIG_STATE.headers : [];
+      if (!headers.length) {
+        configStatus('No columns are available for this section.', true);
+        return;
+      }
+      const row = new Array(headers.length).fill('');
+      if (CONFIG_STATE.key === 'availabilityCountingRules') {
+        const meta = buildAvailabilityEditorMeta_();
+        if (meta && meta.indexes) {
+          if (meta.indexes.scope >= 0) row[meta.indexes.scope] = 'ALL';
+          if (meta.indexes.scopeValue >= 0) row[meta.indexes.scopeValue] = '';
+          if (meta.indexes.type >= 0) {
+            const preferredType = (meta.types || []).find(v => String(v || '').trim() && String(v || '').trim() !== '*') || 'PTO';
+            row[meta.indexes.type] = preferredType;
+          }
+          if (meta.indexes.subtype >= 0) row[meta.indexes.subtype] = '';
+          if (meta.indexes.count >= 0) row[meta.indexes.count] = 'TRUE';
+          if (meta.indexes.countPto >= 0) row[meta.indexes.countPto] = 'TRUE';
+        }
+      }
+      if (CONFIG_STATE.key === 'adjusterLeaveRules') {
+        const meta = buildAdjusterLeaveRulesEditorMeta_();
+        if (meta && meta.indexes) {
+          if (meta.indexes.scope >= 0) row[meta.indexes.scope] = 'BUCKET';
+          if (meta.indexes.scopeValue >= 0) row[meta.indexes.scopeValue] = '';
+          if (meta.indexes.type >= 0) {
+            row[meta.indexes.type] = (meta.leaveTypes || [])[0] || '';
+          }
+          if (meta.indexes.autoApprove >= 0) row[meta.indexes.autoApprove] = 'FALSE';
+        }
+      }
+      if (CONFIG_STATE.key === 'occurrences') {
+        const meta = buildOccurrenceEditorMeta_();
+        if (meta && meta.indexes) {
+          if (meta.indexes.type >= 0) row[meta.indexes.type] = (meta.types || [])[0] || '';
+          if (meta.indexes.subtype >= 0) row[meta.indexes.subtype] = '';
+        }
+      }
+      CONFIG_STATE.rows.push(row);
+      setConfigDirty(true);
+      renderConfigTable();
+      configStatus('Added a new row.');
+    }
+    function removeConfigRow(rowIndex){
+      const idx = Number(rowIndex);
+      if (!Number.isInteger(idx) || idx < 0 || idx >= CONFIG_STATE.rows.length) return;
+      const ok = window.confirm('Remove this configuration row? You can undo before saving.');
+      if (!ok) return;
+      const removed = CONFIG_STATE.rows.splice(idx, 1);
+      CONFIG_LAST_REMOVED = {
+        index: idx,
+        row: Array.isArray(removed[0]) ? removed[0].slice() : []
+      };
+      setConfigDirty(true);
+      renderConfigTable();
+      configStatus('Row removed. Click Undo Remove to restore.');
+    }
+    function undoRemoveConfigRow(){
+      if (!CONFIG_LAST_REMOVED) {
+        configStatus('No removed row is available to restore.', true);
+        return;
+      }
+      const idx = Math.max(0, Math.min(Number(CONFIG_LAST_REMOVED.index || 0), CONFIG_STATE.rows.length));
+      CONFIG_STATE.rows.splice(idx, 0, (CONFIG_LAST_REMOVED.row || []).slice());
+      CONFIG_LAST_REMOVED = null;
+      setConfigDirty(true);
+      renderConfigTable();
+      configStatus('Removed row restored.');
+    }
+    function saveConfigSection(){
+      if (!CONFIG_STATE.key) {
+        configStatus('Choose a configuration section first.', true);
+        return;
+      }
+      CONFIG_VALIDATION = validateConfigRows_(CONFIG_STATE.key, CONFIG_STATE.headers, CONFIG_STATE.rows);
+      renderConfigValidation_();
+      updateConfigActionButtons_();
+      if (CONFIG_VALIDATION.errors.length) {
+        configStatus('Resolve the highlighted configuration issues before saving.', true);
+        focusConfigError_(0);
+        return;
+      }
+      const saveBtn = document.getElementById('cfgSaveBtn');
+      if (saveBtn) saveBtn.disabled = true;
+      configStatus('Saving...');
+      setBusy(true, 'Saving changes...', true);
+      google.script.run
+        .withSuccessHandler((res) => {
+          setBusy(false);
+          clearConfigUndo_();
+          if (CONFIG_STATE.key) CONFIG_DIRTY_MAP[CONFIG_STATE.key] = false;
+          setConfigDirty(false);
+          const count = Number((res && res.rowCount) || 0);
+          configStatus(`Saved ${count} row(s).`);
+          updateConfigSaveMeta_();
+          appendAdminActivity_(`Saved ${CONFIG_STATE.title} (${count} rows).`);
+        })
+        .withFailureHandler((err) => {
+          setBusy(false);
+          setConfigDirty(true);
+          configStatus((err && err.message) ? err.message : String(err || 'Save failed.'), true);
+        })
+        .adminSaveConfigSectionData(CONFIG_STATE.key, CONFIG_STATE.rows);
+    }
+    function startSiteRestart_(){
+      if (CONFIG_STATE.key !== 'approvalCriteria') {
+        configStatus('Open Approval Criteria to use the site restart control.', true);
+        return;
+      }
+      const restartState = getSiteRestartActionState_();
+      if (restartState && restartState.active) {
+        updateConfigActionButtons_();
+        configStatus('A site restart is already in progress.');
+        return;
+      }
+      const ok = window.confirm('Start maintenance mode now? Users will see "Site undergoing maintenance, check back in 10 minutes." immediately, and the site restart will run after 8 minutes.');
+      if (!ok) return;
+      const restartBtn = document.getElementById('cfgRestartBtn');
+      if (restartBtn) restartBtn.disabled = true;
+      configStatus('Starting maintenance mode...');
+      setBusy(true, 'Scheduling site restart...', true);
+      google.script.run
+        .withSuccessHandler((res) => {
+          setBusy(false);
+          CONFIG_STATE.actionState = { siteRestart: (res && typeof res === 'object') ? res : {} };
+          updateConfigActionButtons_();
+          configStatus('Maintenance mode started. Users now see the maintenance message, and the restart will run in about 8 minutes.');
+          appendAdminActivity_('Site restart scheduled from Configuration.');
+        })
+        .withFailureHandler((err) => {
+          setBusy(false);
+          if (restartBtn) restartBtn.disabled = false;
+          configStatus((err && err.message) ? err.message : String(err || 'Unable to start site restart.'), true);
+        })
+        .adminStartSiteRestart();
+    }
+    function endSiteMaintenance_(){
+      if (CONFIG_STATE.key !== 'approvalCriteria') {
+        configStatus('Open Approval Criteria to use the maintenance controls.', true);
+        return;
+      }
+      const restartState = getSiteRestartActionState_();
+      if (!restartState || !restartState.active) {
+        updateConfigActionButtons_();
+        configStatus('Maintenance mode is not active.');
+        return;
+      }
+      const ok = window.confirm('End maintenance mode now and reopen the site?');
+      if (!ok) return;
+      const endBtn = document.getElementById('cfgEndMaintenanceBtn');
+      if (endBtn) endBtn.disabled = true;
+      configStatus('Ending maintenance mode...');
+      setBusy(true, 'Turning maintenance mode off...', true);
+      google.script.run
+        .withSuccessHandler((res) => {
+          setBusy(false);
+          CONFIG_STATE.actionState = { siteRestart: (res && typeof res === 'object') ? res : {} };
+          updateConfigActionButtons_();
+          configStatus('Maintenance mode turned off. The site is open again.');
+          appendAdminActivity_('Maintenance mode ended from Configuration.');
+        })
+        .withFailureHandler((err) => {
+          setBusy(false);
+          if (endBtn) endBtn.disabled = false;
+          configStatus((err && err.message) ? err.message : String(err || 'Unable to end maintenance mode.'), true);
+        })
+        .adminEndSiteRestart();
+    }
+    function openPanel(panelId){
+      document.getElementById('dashboard').classList.toggle('active', panelId==='dashboard');
+      document.getElementById('portalPanel').classList.toggle('active', panelId==='portal');
+      document.getElementById('configPanel').classList.toggle('active', panelId==='config');
+      if (panelId==='dashboard') setActiveBtn('btnDash');
+    }
+    function portalUrl(portal, forceRefresh){
+      const appUrl = String((ADMIN_DATA && ADMIN_DATA.appUrl) || '').trim();
+      const currentHref = String((window && window.location && window.location.href) || '').trim();
+      let base = appUrl;
+      if (!base) {
+        const currentNoHash = currentHref.split('#')[0];
+        const currentBase = currentNoHash.split('?')[0];
+        const looksLikeWebApp = /\/exec(?:$|\/)|\/dev(?:$|\/)/i.test(currentBase);
+        base = looksLikeWebApp ? currentBase : currentBase;
+      }
+      if (!base) return '';
+      try {
+        const u = new URL(base);
+        u.searchParams.set('portal', String(portal || ''));
+        u.searchParams.set('embed', '1');
+        if (forceRefresh) u.searchParams.set('_v', String(Date.now()));
+        else u.searchParams.delete('_v');
+        return u.toString();
+      } catch (_) {
+        const hasQ = base.includes('?');
+        let url = base + (hasQ ? '&' : '?') + 'portal=' + encodeURIComponent(String(portal || '')) + '&embed=1';
+        if (forceRefresh) url += '&_v=' + Date.now();
+        return url;
+      }
+    }
+    function openPortal(portal, forceRefresh, skipConfigGuard){
+      if (!skipConfigGuard && !canLeaveConfigEditor_('the ' + String(portal || '').toUpperCase() + ' site')) return;
+      clearError();
+      closeConfigMenu();
+      const url = portalUrl(portal, !!forceRefresh);
+      if (!url) { showError('Root PTO unavailable.'); return; }
+      openPanel('portal');
+      const btnId = (
+        portal === 'adjuster' ? 'btnAdjuster' :
+        (portal === 'manager' ? 'btnManager' :
+        (portal === 'wfm' ? 'btnWfm' :
+          (portal === 'hr' ? 'btnHr' : 'btnDash')))
+      );
+      setActiveBtn(btnId);
+      startPortalLoad_(portal, url);
+    }
+    function openAdjusterPortal(){
+      if (!canLeaveConfigEditor_('the Adjuster site')) return;
+      clearError();
+      closeConfigMenu();
+      saveContexts_({
+        saveManager: false,
+        saveAdjuster: true,
+        openPortal: 'adjuster'
+      });
+    }
+    function openManagerPortal(){
+      if (!canLeaveConfigEditor_('the Manager site')) return;
+      clearError();
+      closeConfigMenu();
+      saveContexts_({
+        saveManager: true,
+        saveAdjuster: false,
+        openPortal: 'manager'
+      });
+    }
+    function init(data){
+      ADMIN_DATA = data || {};
+      ADMIN_DATA.managersAll = uniqueNames_(Array.isArray(ADMIN_DATA.managers) ? ADMIN_DATA.managers : []);
+      ADMIN_DATA.adjustersAll = uniqueNames_(Array.isArray(ADMIN_DATA.adjusters) ? ADMIN_DATA.adjusters : []);
+      document.getElementById('adminName').textContent = escapeHtml((ADMIN_DATA.admin && ADMIN_DATA.admin.name) || 'Admin');
+      document.getElementById('adminEmail').textContent = escapeHtml((ADMIN_DATA.admin && ADMIN_DATA.admin.email) || '');
+      const managers = Array.isArray(ADMIN_DATA.managers) ? ADMIN_DATA.managers : [];
+      populateManagerOptions_(managers);
+      const managerSel = document.getElementById('managerSelect');
+      if (ADMIN_DATA.selectedManager) {
+        ensureManagerOption_(ADMIN_DATA.selectedManager);
+        managerSel.value = ADMIN_DATA.selectedManager;
+      }
+      const adjusters = Array.isArray(ADMIN_DATA.adjusters) ? ADMIN_DATA.adjusters : [];
+      const totalAdjusters = Number((ADMIN_DATA && ADMIN_DATA.adjusterTotal) || adjusters.length || 0);
+      document.getElementById('adjusterCount').textContent = String(totalAdjusters);
+      populateAdjusterOptions_(adjusters, false);
+      const sel = document.getElementById('adjusterSelect');
+      if (ADMIN_DATA.selectedAdjuster) {
+        ensureAdjusterOption_(ADMIN_DATA.selectedAdjuster);
+        sel.value = ADMIN_DATA.selectedAdjuster;
+      }
+      updateProxySummary_();
+      CONFIG_STATE = { key: '', title: 'Configuration', headers: [], rows: [], dirty: false, editorOptions: {}, actionState: {} };
+      CONFIG_VALIDATION = { errors: [] };
+      CONFIG_DIRTY_MAP = Object.create(null);
+      ADMIN_ACTIVITY = [];
+      clearConfigUndo_();
+      document.getElementById('configTitle').textContent = 'Configuration';
+      renderConfigHelp_();
+      renderConfigValidation_();
+      renderConfigNavRail_();
+      renderConfigOverview_();
+      setConfigDirty(false);
+      updateConfigSaveMeta_();
+      configStatus('Choose a configuration section to edit.');
+      clearError();
+      setPortalStatus_('Launch a site from above.');
+      hidePortalFallback_();
+      appendAdminActivity_('Admin workspace initialized.');
+      openPanel('dashboard');
+      setBusy(false);
+    }
+
+    function bindUiActions_() {
+      const bindClick = (id, handler) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('click', handler);
+      };
+      bindClick('btnDash', () => {
+        if (!canLeaveConfigEditor_('the dashboard')) return;
+        clearError();
+        closeConfigMenu();
+        openPanel('dashboard');
+        setActiveBtn('btnDash');
+        appendAdminActivity_('Opened dashboard view.');
+      });
+      bindClick('btnAdjuster', () => openAdjusterPortal());
+      bindClick('btnManager', () => openManagerPortal());
+      bindClick('btnWfm', () => openPortal('wfm'));
+      bindClick('btnHr', () => openPortal('hr'));
+      bindClick('btnSaveContext', () => {
+        if (!canLeaveConfigEditor_('saving context')) return;
+        clearError();
+        closeConfigMenu();
+        saveContexts_({
+          saveManager: true,
+          saveAdjuster: true,
+          reloadCurrentPortal: true
+        });
+      });
+      bindClick('btnConfig', (e) => toggleConfigMenu(e));
+      bindClick('cfgReloadBtn', () => reloadConfigSection());
+      bindClick('cfgAddBtn', () => addConfigRow());
+      bindClick('cfgUndoBtn', () => undoRemoveConfigRow());
+      bindClick('cfgRestartBtn', () => startSiteRestart_());
+      bindClick('cfgEndMaintenanceBtn', () => endSiteMaintenance_());
+      bindClick('cfgSaveBtn', () => saveConfigSection());
+      bindClick('btnPortalRetry', () => {
+        const portal = String((__lastPortalRequest && __lastPortalRequest.portal) || '').trim();
+        if (!portal) return;
+        if (requestPortalSoftReload_(portal, 'retry')) return;
+        openPortal(portal, true);
+      });
+      bindClick('btnPortalOpenTab', () => {
+        const url = String((__lastPortalRequest && __lastPortalRequest.url) || '').trim();
+        if (!url) return;
+        window.open(url, '_blank', 'noopener');
+      });
+      const validationHost = document.getElementById('configValidation');
+      if (validationHost) {
+        validationHost.addEventListener('click', (e) => {
+          const btn = e.target && e.target.closest ? e.target.closest('button[data-config-error-index]') : null;
+          if (!btn) return;
+          e.preventDefault();
+          focusConfigError_(Number(btn.getAttribute('data-config-error-index')));
+        });
+      }
+      const managerInput = document.getElementById('managerSelect');
+      const adjusterInput = document.getElementById('adjusterSelect');
+      if (adjusterInput) {
+        const triggerAdjusterLoad = () => ensureAdjusterDirectoryLoaded_();
+        adjusterInput.addEventListener('focus', triggerAdjusterLoad, { once: true });
+        adjusterInput.addEventListener('input', triggerAdjusterLoad, { once: true });
+      }
+      [managerInput, adjusterInput].forEach(input => {
+        if (!input) return;
+        input.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter') return;
+          e.preventDefault();
+          const btn = document.getElementById('btnSaveContext');
+          if (btn) btn.click();
+        });
+      });
+    }
+
+    function bootAdminPortal_(){
+      if (__adminBootstrapRetryTimer) {
+        clearTimeout(__adminBootstrapRetryTimer);
+        __adminBootstrapRetryTimer = null;
+      }
+      setBusy(true, 'Loading admin portal...');
+      clearError();
+      runAdminServerMethod_('getAdminPortalData', { page: 1, pageSize: ADMIN_ADJUSTER_PAGE_SIZE }, (res) => {
+        __adminBootstrapRetryCount = 0;
+        init(res);
+      }, err => {
+        if (scheduleAdminBootstrapRetry_(err)) return;
+        setBusy(false);
+        showError((err && err.message) ? err.message : err);
+      });
+    }
+
+    window.addEventListener('load', ()=>{
+      window.addEventListener('message', handlePortalHostMessage_);
+      bindUiActions_();
+      document.addEventListener('click', (e)=>{
+        const menu = document.getElementById('configMenu');
+        if (!menu) return;
+        if (!menu.contains(e.target)) closeConfigMenu();
+      });
+      try {
+        bootAdminPortal_();
+      } catch (err) {
+        setBusy(false);
+        showError((err && err.message) ? err.message : err);
+      }
+    });
+  </script>
+</body>
+</html>

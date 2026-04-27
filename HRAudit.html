@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HR Audit</title>
+  <style>
+    body.enterprise-page { margin: 0; color: var(--ds-ink); }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    .card { background: var(--ds-surface); border: 1px solid var(--ds-line); border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: var(--ds-shadow-1); }
+    .scoreboard { margin-bottom: 12px; }
+    .scoreboard .ent-kpi-card { border-top: 3px solid var(--ds-accent-hr); }
+    .sticky-filters { position: sticky; top: 10px; z-index: 20; }
+    .stack { display: flex; flex-direction: column; gap: 10px; }
+    .section-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+    .section-head h3, .section-head h4 { margin: 0; color: #0f172a; }
+    .section-copy { color: #475467; font-size: 13px; max-width: 780px; line-height: 1.5; }
+    .quick-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    label { font-size: 12px; color: var(--ds-muted); display: block; }
+    input, select, button { font: inherit; }
+    input, select { width: 100%; padding: 7px 9px; border: 1px solid var(--ds-line-strong); border-radius: 8px; background: #fff; color: var(--ds-ink); }
+    button { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--ds-brand); background: var(--ds-brand); color: #fff; cursor: pointer; font-weight: 600; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.secondary { background: #fff; color: var(--ds-brand); }
+    button.ghost { background: #f8fafc; color: #0f172a; border-color: #d0d7e2; }
+    button.small { padding: 6px 10px; font-size: 12px; }
+    button:focus-visible, input:focus-visible, select:focus-visible, tr.audit-row:focus-visible {
+      outline: 3px solid rgba(37, 99, 235, .18);
+      outline-offset: 2px;
+    }
+    .date-presets { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .results-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .status-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #f8fafc;
+      border: 1px solid #dbe4f2;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .filter-summary { display: flex; gap: 8px; flex-wrap: wrap; min-height: 34px; }
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .filter-chip button {
+      border: 0;
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      min-width: auto;
+      line-height: 1;
+    }
+    .filter-summary-empty { color: #64748b; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid #e5e7eb; text-align: left; padding: 8px; vertical-align: top; background:#fff; }
+    th { background: #f7f7f8; position: sticky; top: 0; z-index: 1; }
+    th { white-space: nowrap; }
+    .table-wrap { max-height: 62vh; overflow: auto; border: 1px solid var(--ds-line); border-radius: 10px; }
+    tr.audit-row { cursor: pointer; }
+    tr.audit-row:hover td { background: #eef6ff; }
+    tr.audit-row:focus-visible td { background: #eef6ff; }
+    .sev-chip { display: inline-flex; align-items: center; border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 700; border: 1px solid #dbe4f2; }
+    .sev-chip.high { background: #fff1f2; color: #b42318; border-color: #fecdd3; }
+    .sev-chip.medium { background: #fff7ed; color: #b45309; border-color: #fdba74; }
+    .sev-chip.low { background: #ecfdf3; color: #166534; border-color: #bbf7d0; }
+    .critical-col { font-weight: 600; color: #0f172a; }
+    .muted { color: var(--ds-muted); font-size: 12px; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
+    .toolbar-space { margin-top: 10px; }
+    .table-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .table-caption-title { font-size: 15px; font-weight: 700; color: #0f172a; }
+    .busy-overlay {
+      position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+      background: rgba(255,255,255,.75); backdrop-filter: blur(1px); z-index: 20000;
+    }
+    .busy-card {
+      background:#fff; border:1px solid var(--ds-line-strong); border-radius:12px; padding:12px 14px; min-width: 280px;
+      box-shadow:0 10px 30px rgba(15,23,42,.16); display:flex; gap:10px; align-items:center;
+    }
+    .busy-spin {
+      width:24px; height:24px; border:3px solid var(--ds-line-strong); border-top-color:var(--ds-brand); border-radius:50%;
+      animation: spin .9s linear infinite;
+    }
+    .audit-inspector-overlay{
+      position: fixed;
+      inset: 0;
+      display: none;
+      justify-content: flex-end;
+      background: rgba(15, 23, 42, .42);
+      z-index: 21000;
+    }
+    .audit-inspector{
+      width: min(520px, 94vw);
+      background: #fff;
+      border-left: 1px solid var(--ds-line);
+      box-shadow: 0 20px 40px rgba(15,23,42,.25);
+      display: flex;
+      flex-direction: column;
+    }
+    .audit-inspector-head{
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      border-bottom: 1px solid var(--ds-line);
+    }
+    .audit-inspector-body{
+      padding: 12px;
+      overflow: auto;
+      font-size: 13px;
+      color: #334155;
+      line-height: 1.4;
+    }
+    .audit-inspector-grid{
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .audit-inspector-grid .item{
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px;
+      background: #f8fafc;
+    }
+    .audit-inspector-grid .k{
+      font-size: 11px;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+      font-weight: 700;
+    }
+    .audit-inspector-grid .v{
+      margin-top: 4px;
+      color: #0f172a;
+      font-weight: 600;
+      word-break: break-word;
+    }
+    .audit-inspector-actions{
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .context-box {
+      white-space: pre-wrap;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px;
+      max-height: 220px;
+      overflow: auto;
+    }
+    @media (max-width: 720px) {
+      .wrap { padding: 14px; }
+      .card { padding: 12px; }
+      .sticky-filters { position: static; }
+      .audit-inspector-grid { grid-template-columns: 1fr; }
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+  <?!= include('DesignSystem'); ?>
+</head>
+<body class="enterprise-page">
+  <div id="busyOverlay" class="busy-overlay" aria-hidden="true">
+    <div class="busy-card">
+      <div class="busy-spin" aria-hidden="true"></div>
+      <div id="busyText">Loading HR audit data...</div>
+    </div>
+  </div>
+  <div class="wrap">
+    <header class="app-hero">
+      <div class="app-hero-main">
+        <div class="app-hero-eyebrow">Compliance Intelligence</div>
+        <h2 class="app-hero-title">HR Audit Dashboard</h2>
+      </div>
+      <div class="app-hero-side">
+        <div class="app-hero-side-copy">Review time submissions and decisions, who determined them, and the dates and hours involved before exporting a report set.</div>
+      </div>
+    </header>
+    <div id="auditScoreboard" class="ent-kpi-ribbon scoreboard"></div>
+    <div class="card sticky-filters">
+      <div class="stack">
+        <div class="section-head">
+          <div>
+            <h3>Find The Right Events Faster</h3>
+            <div class="section-copy">Filter by person, action, status, source, timing, or policy basis. The dashboard remembers your latest filter set on this device so repeat investigations start closer to the right answer.</div>
+          </div>
+          <div class="quick-actions">
+            <button id="btnLast7Days" type="button" class="ghost small">Last 7 days</button>
+            <button id="btnLast30Days" type="button" class="ghost small">Last 30 days</button>
+            <button id="btnThisMonth" type="button" class="ghost small">This month</button>
+          </div>
+        </div>
+        <div class="results-bar">
+          <div id="resultsSummary" class="status-badges" aria-live="polite">
+            <span class="status-badge">Loading audit activity...</span>
+          </div>
+          <div class="date-presets">
+            <span class="muted">Quick dates:</span>
+            <button id="btnToday" type="button" class="secondary small">Today</button>
+            <button id="btnClearDates" type="button" class="secondary small">Clear dates</button>
+          </div>
+        </div>
+      </div>
+      <div class="filters">
+        <div><label>Start Date<input id="fStart" type="date"></label></div>
+        <div><label>End Date<input id="fEnd" type="date"></label></div>
+        <div><label>Determined By<input id="fDeterminedBy" type="text" placeholder="contains"></label></div>
+        <div><label>Adjuster<input id="fAdjuster" type="text" placeholder="contains"></label></div>
+        <div><label>Action<select id="fAction"><option value="">All actions</option></select></label></div>
+        <div><label>Final Status<select id="fStatus"><option value="">All statuses</option></select></label></div>
+        <div><label>Source<select id="fSource"><option value="">All sources</option></select></label></div>
+        <div><label>Request Category<input id="fCategory" type="text" placeholder="PTO/Sick/Leave/..."></label></div>
+        <div><label>Policy Basis<input id="fPolicy" type="text" placeholder="e.g. staffing"></label></div>
+        <div><label>Page Size<select id="fPageSize"><option>50</option><option selected>100</option><option>250</option><option>500</option></select></label></div>
+      </div>
+      <div id="filterSummary" class="filter-summary toolbar-space" aria-live="polite"></div>
+      <div class="toolbar toolbar-space">
+        <button id="btnApplyFilters" type="button">Apply Filters</button>
+        <button id="btnClearFilters" class="secondary" type="button">Clear All Filters</button>
+        <button id="btnExportCsv" class="secondary" type="button">Export CSV</button>
+        <button id="btnPrevPage" class="secondary" type="button">Prev</button>
+        <button id="btnNextPage" class="secondary" type="button">Next</button>
+        <span id="meta" class="muted">Ready.</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="table-caption">
+        <div>
+          <div class="table-caption-title">Audit Events</div>
+          <div class="muted">Select a row to open the evidence inspector. Keyboard users can tab to a row and press Enter or Space.</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Severity</th><th>When</th><th>Determined By</th><th>Role</th><th>Action</th><th>Adjuster</th>
+              <th>Category</th><th>Dates</th><th>Day Count / Hours</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div id="auditInspectorOverlay" class="audit-inspector-overlay" role="dialog" aria-modal="true" aria-labelledby="auditInspectorTitle">
+    <div class="audit-inspector">
+      <div class="audit-inspector-head">
+        <div>
+          <div class="muted">Evidence Inspector</div>
+          <h3 id="auditInspectorTitle">Audit Event</h3>
+        </div>
+        <button id="auditInspectorClose" class="secondary" type="button">Close</button>
+      </div>
+      <div class="audit-inspector-body">
+        <div id="auditInspectorGrid" class="audit-inspector-grid"></div>
+        <div>
+          <div class="muted">Context JSON</div>
+          <pre id="auditInspectorContext" class="muted context-box"></pre>
+        </div>
+        <div class="audit-inspector-actions">
+          <button id="auditInspectorCopy" class="secondary" type="button">Copy</button>
+          <button id="auditInspectorDownloadJson" class="secondary" type="button">Download JSON</button>
+          <button id="auditInspectorExport" class="secondary" type="button">Export Filtered CSV</button>
+          <button id="auditInspectorRelated" class="secondary" type="button">View Related</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    let currentCursor = '';
+    let cursorStack = [];
+    let currentApproxTotal = 0;
+    let debounceTimer = null;
+    let auditRequestSeq = 0;
+    let filterOptionState = {
+      action: new Set(['Time approved', 'Time cancelled', 'Time denied', 'Time submitted', 'Time waitlisted']),
+      source: new Set(['manager', 'wfm', 'adjuster', 'admin', 'hr', 'system']),
+      status: new Set(['approved', 'cancelled', 'denied', 'pending', 'waitlisted'])
+    };
+    let lastAuditRows = [];
+    let inspectorRow = null;
+    let auditRenderSeq = 0;
+    let __busyDepth = 0;
+    let __busyLockClose = false;
+    let inspectorPreviousFocus = null;
+    const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function hrWorkspaceScope_() {
+      return 'hr-audit-dashboard';
+    }
+    function hrWorkspaceEnabled_() {
+      return typeof AppWorkspaceMemory !== 'undefined';
+    }
+    function saveWorkspaceState_() {
+      if (!hrWorkspaceEnabled_()) return;
+      try {
+        AppWorkspaceMemory.saveState(hrWorkspaceScope_(), { filters: filters() });
+      } catch (_) {}
+    }
+    function restoreWorkspaceState_() {
+      if (!hrWorkspaceEnabled_()) return false;
+      try {
+        const state = AppWorkspaceMemory.loadState(hrWorkspaceScope_(), null);
+        const saved = state && typeof state === 'object' ? state.filters : null;
+        if (!saved || typeof saved !== 'object') return false;
+        const map = {
+          fStart: saved.startDate,
+          fEnd: saved.endDate,
+          fDeterminedBy: saved.determinedBy,
+          fAdjuster: saved.adjuster,
+          fAction: saved.action,
+          fStatus: saved.toStatus,
+          fSource: saved.source,
+          fCategory: saved.requestCategory,
+          fPolicy: saved.policyBasis,
+          fPageSize: saved.pageSize
+        };
+        Object.keys(map).forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const value = map[id];
+          el.value = value == null ? '' : String(value);
+        });
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+    function setBusy(on, message, lockClose) {
+      const overlay = document.getElementById('busyOverlay');
+      const text = document.getElementById('busyText');
+      const defaultMsg = 'Loading HR audit data...';
+      if (!overlay) return;
+      if (on) {
+        __busyDepth += 1;
+        if (lockClose) __busyLockClose = true;
+        if (text) text.textContent = String(message || defaultMsg);
+        overlay.style.display = 'flex';
+      } else {
+        __busyDepth = Math.max(0, __busyDepth - 1);
+        if (__busyDepth === 0) {
+          __busyLockClose = false;
+          overlay.style.display = 'none';
+          if (text) text.textContent = defaultMsg;
+        }
+      }
+      document.body.setAttribute('aria-busy', __busyDepth > 0 ? 'true' : 'false');
+    }
+    window.addEventListener('beforeunload', (e) => {
+      if (!__busyLockClose) return;
+      const msg = 'Currently working, please do not close or work may be lost.';
+      e.preventDefault();
+      e.returnValue = msg;
+      return msg;
+    });
+    function uniqueSorted(values) {
+      return Array.from(new Set((values || []).map(v => String(v || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b));
+    }
+    function setSelectOptions(selectId, allLabel, values) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      const current = String(sel.value || '');
+      sel.innerHTML = `<option value="">${allLabel}</option>`;
+      uniqueSorted(values).forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v;
+        opt.textContent = v;
+        sel.appendChild(opt);
+      });
+      if (current && Array.from(sel.options).some(o => String(o.value || '') === current)) {
+        sel.value = current;
+      }
+    }
+    function refreshFilterSelects() {
+      setSelectOptions('fAction', 'All actions', Array.from(filterOptionState.action));
+      setSelectOptions('fStatus', 'All statuses', Array.from(filterOptionState.status));
+      setSelectOptions('fSource', 'All sources', Array.from(filterOptionState.source));
+    }
+    function mergeFilterOptions(rows) {
+      const list = Array.isArray(rows) ? rows : [];
+      list.forEach(r => {
+        const action = String((r && r.action_label) || '').trim();
+        const source = String((r && r.source) || '').trim();
+        const status = String((r && r.to_status) || '').trim().toLowerCase();
+        if (action) filterOptionState.action.add(action);
+        if (source) filterOptionState.source.add(source);
+        if (status) filterOptionState.status.add(status);
+      });
+      refreshFilterSelects();
+    }
+    function humanizeFilterLabel_(key) {
+      return ({
+        startDate: 'Start',
+        endDate: 'End',
+        determinedBy: 'Determined by',
+        adjuster: 'Adjuster',
+        action: 'Action',
+        toStatus: 'Final status',
+        source: 'Source',
+        requestCategory: 'Category',
+        policyBasis: 'Policy basis',
+        pageSize: 'Page size'
+      })[key] || key;
+    }
+    function collectActiveFilters_() {
+      const f = filters();
+      const entries = [];
+      Object.keys(f).forEach(key => {
+        if (key === 'cursor') return;
+        const raw = f[key];
+        if (raw == null || raw === '' || (key === 'pageSize' && Number(raw) === 100)) return;
+        entries.push({ key, label: humanizeFilterLabel_(key), value: String(raw) });
+      });
+      return entries;
+    }
+    function clearFilterField_(key) {
+      const idMap = {
+        startDate: 'fStart',
+        endDate: 'fEnd',
+        determinedBy: 'fDeterminedBy',
+        adjuster: 'fAdjuster',
+        action: 'fAction',
+        toStatus: 'fStatus',
+        source: 'fSource',
+        requestCategory: 'fCategory',
+        policyBasis: 'fPolicy',
+        pageSize: 'fPageSize'
+      };
+      const el = document.getElementById(idMap[key] || '');
+      if (!el) return;
+      el.value = key === 'pageSize' ? '100' : '';
+      saveWorkspaceState_();
+      loadAudit(true);
+    }
+    function renderFilterSummary_() {
+      const host = document.getElementById('filterSummary');
+      if (!host) return;
+      const entries = collectActiveFilters_();
+      if (!entries.length) {
+        host.innerHTML = '<span class="filter-summary-empty">No active filters. Showing the most recent audit activity.</span>';
+        return;
+      }
+      host.innerHTML = entries.map(item => (
+        `<span class="filter-chip">${esc(item.label)}: ${esc(item.value)}<button type="button" data-clear-filter="${esc(item.key)}" aria-label="Remove ${esc(item.label)} filter">&times;</button></span>`
+      )).join('');
+    }
+    function updateResultsSummary_(rowsCount, nextCursor) {
+      const host = document.getElementById('resultsSummary');
+      if (!host) return;
+      const page = cursorStack.length + 1;
+      const filtersCount = collectActiveFilters_().length;
+      const moreText = nextCursor ? 'More pages available' : 'Current page is the end of results';
+      host.innerHTML = `
+        <span class="status-badge">Page ${page}</span>
+        <span class="status-badge">${rowsCount} row${rowsCount === 1 ? '' : 's'} loaded</span>
+        <span class="status-badge">Approx ${currentApproxTotal} total</span>
+        <span class="status-badge">${filtersCount} active filter${filtersCount === 1 ? '' : 's'}</span>
+        <span class="status-badge">${esc(moreText)}</span>
+      `;
+    }
+    function updateMeta(rowsCount, nextCursor) {
+      const page = cursorStack.length + 1;
+      const hasNext = !!String(nextCursor || '');
+      const prevBtn = document.getElementById('btnPrevPage');
+      const nextBtn = document.getElementById('btnNextPage');
+      if (prevBtn) prevBtn.disabled = cursorStack.length === 0;
+      if (nextBtn) nextBtn.disabled = !hasNext;
+      const moreText = hasNext ? 'Next page available' : 'End of results';
+      document.getElementById('meta').textContent = `Page ${page} | Showing ${rowsCount} rows | Approx total ${currentApproxTotal} | ${moreText}`;
+      updateResultsSummary_(rowsCount, nextCursor);
+      renderFilterSummary_();
+    }
+    function rowSeverity_(row) {
+      const action = String((row && row.action) || '').toLowerCase();
+      const toStatus = String((row && row.to_status) || '').toLowerCase();
+      const reason = String((row && row.reason) || '').trim();
+      const policy = String((row && row.policy_basis) || '').trim();
+      if ((toStatus === 'denied' || toStatus === 'cancelled') && !reason) return 'high';
+      if ((action.includes('decision') || action.includes('override')) && !policy) return 'high';
+      if (toStatus === 'denied' || toStatus === 'cancelled' || toStatus === 'waitlisted') return 'medium';
+      return 'low';
+    }
+    function displayDates_(row) {
+      const requested = String((row && row.requested_dates) || '').trim();
+      const single = String((row && row.target_date) || '').trim();
+      return requested || single;
+    }
+    function displayDayHours_(row) {
+      const days = Number((row && row.requested_day_count) || 0);
+      const hours = Number((row && row.requested_hours) || 0);
+      const dayText = `${Number.isFinite(days) ? days : 0} day${days === 1 ? '' : 's'}`;
+      const hourText = `${Number.isFinite(hours) ? hours : 0} hr${hours === 1 ? '' : 's'}`;
+      return `${dayText} / ${hourText}`;
+    }
+    function updateScoreboard_(rows) {
+      const list = Array.isArray(rows) ? rows : [];
+      const now = Date.now();
+      const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+      let openFindings = 0;
+      let slaRisk = 0;
+      let resolved7d = 0;
+      let escalations = 0;
+      list.forEach(r => {
+        const sev = rowSeverity_(r);
+        if (sev === 'high') openFindings += 1;
+        const notice = Number((r && r.notice_days_to_start) || 0);
+        if (Number.isFinite(notice) && notice < 1) slaRisk += 1;
+        const status = String((r && r.to_status) || '').toLowerCase();
+        const occurred = new Date(String((r && r.occurred_at_iso) || ''));
+        if (!isNaN(occurred) && (now - occurred.getTime()) <= sevenDaysMs && ['approved','denied','cancelled'].includes(status)) {
+          resolved7d += 1;
+        }
+        if (String((r && r.sr_director) || '').trim()) escalations += 1;
+      });
+      const host = document.getElementById('auditScoreboard');
+      if (!host) return;
+      host.innerHTML = `
+        <div class="ent-kpi-card"><div class="k">Open Findings</div><div class="v">${openFindings}</div><div class="sub">High severity events</div></div>
+        <div class="ent-kpi-card"><div class="k">SLA Risk</div><div class="v">${slaRisk}</div><div class="sub">Notice &lt; 1 day</div></div>
+        <div class="ent-kpi-card"><div class="k">Resolved (7d)</div><div class="v">${resolved7d}</div><div class="sub">Approved/Denied/Cancelled</div></div>
+        <div class="ent-kpi-card"><div class="k">Escalations</div><div class="v">${escalations}</div><div class="sub">Sr Director involvement</div></div>
+      `;
+    }
+    function closeInspector_() {
+      const overlay = document.getElementById('auditInspectorOverlay');
+      if (overlay) overlay.style.display = 'none';
+      inspectorRow = null;
+      if (inspectorPreviousFocus && typeof inspectorPreviousFocus.focus === 'function') {
+        inspectorPreviousFocus.focus();
+      }
+      inspectorPreviousFocus = null;
+    }
+    function openInspector_(row) {
+      inspectorRow = row || null;
+      const overlay = document.getElementById('auditInspectorOverlay');
+      const grid = document.getElementById('auditInspectorGrid');
+      const ctx = document.getElementById('auditInspectorContext');
+      if (!overlay || !grid || !ctx || !inspectorRow) return;
+      inspectorPreviousFocus = document.activeElement;
+      const severity = rowSeverity_(inspectorRow);
+      grid.innerHTML = `
+        <div class="item"><div class="k">When</div><div class="v">${esc(inspectorRow.occurred_at_iso)}</div></div>
+        <div class="item"><div class="k">Determined By</div><div class="v">${esc(inspectorRow.determined_by)}</div></div>
+        <div class="item"><div class="k">Role</div><div class="v">${esc(inspectorRow.determined_by_role)}</div></div>
+        <div class="item"><div class="k">Severity</div><div class="v">${esc(severity.toUpperCase())}</div></div>
+        <div class="item"><div class="k">Action</div><div class="v">${esc(inspectorRow.action_label)}</div></div>
+        <div class="item"><div class="k">Adjuster</div><div class="v">${esc(inspectorRow.target_adjuster)}</div></div>
+        <div class="item"><div class="k">Category</div><div class="v">${esc(inspectorRow.request_category)}</div></div>
+        <div class="item"><div class="k">Dates</div><div class="v">${esc(displayDates_(inspectorRow))}</div></div>
+        <div class="item"><div class="k">Day Count / Hours</div><div class="v">${esc(displayDayHours_(inspectorRow))}</div></div>
+        <div class="item"><div class="k">Submitted</div><div class="v">${esc(inspectorRow.submitted_at_iso)}</div></div>
+        <div class="item"><div class="k">From</div><div class="v">${esc(inspectorRow.from_status)}</div></div>
+        <div class="item"><div class="k">To</div><div class="v">${esc(inspectorRow.to_status)}</div></div>
+        <div class="item"><div class="k">Reason</div><div class="v">${esc(inspectorRow.reason)}</div></div>
+        <div class="item"><div class="k">Policy Basis</div><div class="v">${esc(inspectorRow.policy_basis)}</div></div>
+        <div class="item"><div class="k">Source</div><div class="v">${esc(inspectorRow.source)}</div></div>
+      `;
+      ctx.textContent = String(inspectorRow.context_json || '');
+      overlay.style.display = 'flex';
+      const closeBtn = document.getElementById('auditInspectorClose');
+      if (closeBtn) closeBtn.focus();
+    }
+    function formatDateInput_(date) {
+      return date.toISOString().slice(0, 10);
+    }
+    function setDateRange_(startDate, endDate) {
+      const start = document.getElementById('fStart');
+      const end = document.getElementById('fEnd');
+      if (start) start.value = startDate || '';
+      if (end) end.value = endDate || '';
+      saveWorkspaceState_();
+      loadAudit(true);
+    }
+    function applyRelativeDateRange_(daysBack) {
+      const end = new Date();
+      const start = new Date(end);
+      start.setDate(start.getDate() - Math.max(0, Number(daysBack || 0) - 1));
+      setDateRange_(formatDateInput_(start), formatDateInput_(end));
+    }
+    function applyCurrentMonthRange_() {
+      const now = new Date();
+      const start = new Date(now.getFullYear(), now.getMonth(), 1);
+      const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+      setDateRange_(formatDateInput_(start), formatDateInput_(end));
+    }
+    function filters() {
+      return {
+        startDate: document.getElementById('fStart').value || '',
+        endDate: document.getElementById('fEnd').value || '',
+        determinedBy: document.getElementById('fDeterminedBy').value || '',
+        adjuster: document.getElementById('fAdjuster').value || '',
+        action: document.getElementById('fAction').value || '',
+        toStatus: document.getElementById('fStatus').value || '',
+        source: document.getElementById('fSource').value || '',
+        requestCategory: document.getElementById('fCategory').value || '',
+        policyBasis: document.getElementById('fPolicy').value || '',
+        pageSize: Number(document.getElementById('fPageSize').value || 100),
+        cursor: currentCursor || ''
+      };
+    }
+    function renderRows(rows) {
+      const body = document.getElementById('rows');
+      lastAuditRows = Array.isArray(rows) ? rows.slice() : [];
+      updateScoreboard_(lastAuditRows);
+      if (!rows.length) {
+        const hasFilters = collectActiveFilters_().length > 0;
+        body.innerHTML = `<tr><td colspan="9" class="muted">${hasFilters ? 'No matching events for the current filters. Clear one or more filters to broaden the search.' : 'No audit events are available yet.'}</td></tr>`;
+        body.__displayRows = [];
+        return;
+      }
+      const MAX_RENDER = 200;
+      const displayRows = rows.slice(0, MAX_RENDER);
+      const renderSeq = ++auditRenderSeq;
+      const toRowHtml = (r, idx) => {
+        const sev = rowSeverity_(r);
+        return `<tr class="audit-row" data-row-index="${idx}" tabindex="0" role="button" aria-label="Open audit event for ${esc(r.target_adjuster)} on ${esc(r.occurred_at_iso)}">
+        <td><span class="sev-chip ${sev}">${esc(sev.toUpperCase())}</span></td>
+        <td>${esc(r.occurred_at_iso)}</td>
+        <td>${esc(r.determined_by)}</td>
+        <td>${esc(r.determined_by_role)}</td>
+        <td class="critical-col">${esc(r.action_label)}</td>
+        <td class="critical-col">${esc(r.target_adjuster)}</td>
+        <td>${esc(r.request_category)}</td>
+        <td>${esc(displayDates_(r))}</td>
+        <td>${esc(displayDayHours_(r))}</td>
+      </tr>`;
+      };
+      body.__displayRows = displayRows;
+      if (!body.__auditRowClickBound) {
+        body.__auditRowClickBound = true;
+        body.addEventListener('click', (evt) => {
+          const tr = evt.target && evt.target.closest ? evt.target.closest('tr.audit-row') : null;
+          if (!tr) return;
+          const rowsRef = body.__displayRows || [];
+          const idx = Number(tr.getAttribute('data-row-index') || -1);
+          if (!Number.isFinite(idx) || idx < 0 || idx >= rowsRef.length) return;
+          openInspector_(rowsRef[idx]);
+        });
+        body.addEventListener('keydown', (evt) => {
+          const isOpenKey = evt.key === 'Enter' || evt.key === ' ';
+          if (!isOpenKey) return;
+          const tr = evt.target && evt.target.closest ? evt.target.closest('tr.audit-row') : null;
+          if (!tr) return;
+          evt.preventDefault();
+          const rowsRef = body.__displayRows || [];
+          const idx = Number(tr.getAttribute('data-row-index') || -1);
+          if (!Number.isFinite(idx) || idx < 0 || idx >= rowsRef.length) return;
+          openInspector_(rowsRef[idx]);
+        });
+      }
+
+      const INITIAL_RENDER = 60;
+      const headRows = displayRows.slice(0, INITIAL_RENDER);
+      body.innerHTML = headRows.map((r, idx) => toRowHtml(r, idx)).join('');
+
+      const appendOverflowNote = () => {
+        if (rows.length > MAX_RENDER) {
+          body.insertAdjacentHTML('beforeend', `<tr><td colspan="9" class="muted">Showing first ${MAX_RENDER} of ${rows.length} rows for fast rendering. Narrow filters to see fewer rows.</td></tr>`);
+        }
+      };
+
+      if (displayRows.length <= INITIAL_RENDER) {
+        appendOverflowNote();
+        return;
+      }
+
+      window.requestAnimationFrame(() => {
+        if (renderSeq !== auditRenderSeq) return;
+        const tailRows = displayRows.slice(INITIAL_RENDER);
+        body.insertAdjacentHTML(
+          'beforeend',
+          tailRows.map((r, idx) => toRowHtml(r, idx + INITIAL_RENDER)).join('')
+        );
+        appendOverflowNote();
+      });
+    }
+    function loadAudit(resetCursor) {
+      if (resetCursor) {
+        currentCursor = '';
+        cursorStack = [];
+      }
+      const reqId = ++auditRequestSeq;
+      setBusy(true, 'Loading HR audit data...');
+      document.getElementById('meta').textContent = 'Loading...';
+      const f = filters();
+      saveWorkspaceState_();
+      google.script.run.withSuccessHandler(res => {
+        if (reqId !== auditRequestSeq) { setBusy(false); return; }
+        setBusy(false);
+        const rows = (res && Array.isArray(res.rows)) ? res.rows : [];
+        currentApproxTotal = Number((res && res.totalApprox) || 0);
+        const nextCursor = String((res && res.nextCursor) || '');
+        window.__nextCursor = nextCursor;
+        mergeFilterOptions(rows);
+        renderRows(rows);
+        updateMeta(rows.length, nextCursor);
+      }).withFailureHandler(err => {
+        if (reqId !== auditRequestSeq) { setBusy(false); return; }
+        setBusy(false);
+        document.getElementById('meta').textContent = 'Failed: ' + ((err && err.message) || err);
+        renderFilterSummary_();
+      }).hrGetAuditData(f);
+    }
+    function exportCsv() {
+      setBusy(true, 'Exporting CSV...', true);
+      document.getElementById('meta').textContent = 'Exporting...';
+      google.script.run.withSuccessHandler(res => {
+        setBusy(false);
+        const csv = String((res && res.csv) || '');
+        const fileName = String((res && res.fileName) || 'hr-audit.csv');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(url);
+        document.getElementById('meta').textContent = `Exported ${Number((res && res.rowCount) || 0)} rows.`;
+      }).withFailureHandler(err => {
+        setBusy(false);
+        document.getElementById('meta').textContent = 'Export failed: ' + ((err && err.message) || err);
+      }).hrExportAuditCsv(filters());
+    }
+    function downloadInspectorJson_() {
+      if (!inspectorRow) return;
+      const payload = JSON.stringify(inspectorRow, null, 2);
+      const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hr-audit-event-${String(inspectorRow.event_id || 'record')}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      document.getElementById('meta').textContent = 'Downloaded inspector record as JSON.';
+    }
+    function prevPage() {
+      if (!cursorStack.length) return;
+      currentCursor = cursorStack.pop() || '';
+      loadAudit(false);
+    }
+    function nextPage() {
+      const nextCursor = String(window.__nextCursor || '');
+      if (!nextCursor) return;
+      cursorStack.push(currentCursor || '');
+      currentCursor = nextCursor;
+      loadAudit(false);
+    }
+    function scheduleFilterLoad() {
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => loadAudit(true), 120);
+    }
+    function clearAllFilters() {
+      ['fStart','fEnd','fDeterminedBy','fAdjuster','fCategory','fPolicy'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      const actionSel = document.getElementById('fAction');
+      const statusSel = document.getElementById('fStatus');
+      const sourceSel = document.getElementById('fSource');
+      const pageSizeSel = document.getElementById('fPageSize');
+      if (actionSel) actionSel.value = '';
+      if (statusSel) statusSel.value = '';
+      if (sourceSel) sourceSel.value = '';
+      if (pageSizeSel) pageSizeSel.value = '100';
+      currentCursor = '';
+      cursorStack = [];
+      saveWorkspaceState_();
+      loadAudit(true);
+    }
+    window.onload = function() {
+      const on = (id, fn) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('click', fn);
+      };
+      on('btnApplyFilters', () => loadAudit(true));
+      on('btnClearFilters', () => clearAllFilters());
+      on('btnExportCsv', () => exportCsv());
+      on('btnLast7Days', () => applyRelativeDateRange_(7));
+      on('btnLast30Days', () => applyRelativeDateRange_(30));
+      on('btnThisMonth', () => applyCurrentMonthRange_());
+      on('btnToday', () => applyRelativeDateRange_(1));
+      on('btnClearDates', () => setDateRange_('', ''));
+      on('btnPrevPage', () => prevPage());
+      on('btnNextPage', () => nextPage());
+      on('auditInspectorClose', () => closeInspector_());
+      on('auditInspectorCopy', async () => {
+        if (!inspectorRow) return;
+        const payload = JSON.stringify(inspectorRow, null, 2);
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(payload);
+            document.getElementById('meta').textContent = 'Inspector event copied to clipboard.';
+          }
+        } catch (_) {
+          document.getElementById('meta').textContent = 'Clipboard copy failed.';
+        }
+      });
+      on('auditInspectorDownloadJson', () => downloadInspectorJson_());
+      on('auditInspectorExport', () => exportCsv());
+      on('auditInspectorRelated', () => {
+        if (!inspectorRow) return;
+        const adjuster = String(inspectorRow.target_adjuster || '').trim();
+        if (!adjuster) return;
+        const input = document.getElementById('fAdjuster');
+        if (input) input.value = adjuster;
+        closeInspector_();
+        loadAudit(true);
+      });
+      const inspectorOverlay = document.getElementById('auditInspectorOverlay');
+      if (inspectorOverlay) {
+        inspectorOverlay.addEventListener('click', (e) => {
+          if (e.target === inspectorOverlay) closeInspector_();
+        });
+      }
+      const filterSummary = document.getElementById('filterSummary');
+      if (filterSummary) {
+        filterSummary.addEventListener('click', (evt) => {
+          const btn = evt.target && evt.target.closest ? evt.target.closest('[data-clear-filter]') : null;
+          if (!btn) return;
+          clearFilterField_(String(btn.getAttribute('data-clear-filter') || ''));
+        });
+      }
+      refreshFilterSelects();
+      restoreWorkspaceState_();
+      ['fStart','fEnd','fDeterminedBy','fAdjuster','fAction','fStatus','fSource','fCategory','fPolicy','fPageSize'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', scheduleFilterLoad);
+        el.addEventListener('change', scheduleFilterLoad);
+      });
+      document.addEventListener('keydown', (evt) => {
+        if (evt.key === 'Escape' && inspectorRow) {
+          evt.preventDefault();
+          closeInspector_();
+        }
+      });
+      renderFilterSummary_();
+      loadAudit(true);
+    };
+  </script>
+</body>
+</html>

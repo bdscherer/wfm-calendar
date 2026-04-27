@@ -1,0 +1,479 @@
+<style>
+.cmdp-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(15,23,42,.32);
+  display:none;
+  align-items:flex-start;
+  justify-content:center;
+  z-index:13000;
+  padding:72px 14px 18px;
+}
+.cmdp-overlay.open{display:flex}
+.cmdp-shell{
+  width:min(760px,96vw);
+  background:#fff;
+  border:1px solid #c7d2e3;
+  border-radius:14px;
+  box-shadow:0 20px 50px rgba(15,23,42,.28);
+  overflow:hidden;
+}
+.cmdp-head{
+  padding:10px;
+  border-bottom:1px solid #e2e8f0;
+}
+.cmdp-input{
+  width:100%;
+  border:1px solid #c7d2e3;
+  border-radius:10px;
+  padding:10px 12px;
+  font-size:15px;
+}
+.cmdp-body{
+  max-height:58vh;
+  overflow:auto;
+}
+.cmdp-group{
+  padding:8px 10px 4px;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  color:#64748b;
+}
+.cmdp-item{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:9px 12px;
+  cursor:pointer;
+  border-top:1px solid #f1f5f9;
+}
+.cmdp-item:hover,.cmdp-item.active{background:#f8fafc}
+.cmdp-title{
+  font-size:14px;
+  color:#0f172a;
+  font-weight:600;
+}
+.cmdp-hint{
+  font-size:12px;
+  color:#64748b;
+}
+.cmdp-foot{
+  border-top:1px solid #e2e8f0;
+  padding:8px 10px;
+  font-size:12px;
+  color:#64748b;
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+</style>
+<script>
+(function(global){
+  'use strict';
+
+  var memoryStore_ = Object.create(null);
+  function nowMs_(){ return Date.now(); }
+  function randId_(){ return String(nowMs_()) + '-' + String(Math.floor(Math.random() * 1e6)); }
+  function safeJsonParse_(raw, fallback){
+    try { return JSON.parse(String(raw || '')); } catch (_) { return fallback; }
+  }
+  function canUseStorage_(){
+    try {
+      var k = '__cmdp_probe__';
+      global.localStorage.setItem(k, '1');
+      global.localStorage.removeItem(k);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+  function storageGet_(key, fallback){
+    var k = String(key || '');
+    if (!canUseStorage_()) {
+      if (!Object.prototype.hasOwnProperty.call(memoryStore_, k)) return fallback;
+      return safeJsonParse_(memoryStore_[k], fallback);
+    }
+    var raw = global.localStorage.getItem(k);
+    if (!raw) return fallback;
+    return safeJsonParse_(raw, fallback);
+  }
+  function storageSet_(key, value){
+    var k = String(key || '');
+    if (!canUseStorage_()) {
+      try {
+        memoryStore_[k] = JSON.stringify(value);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+    try {
+      global.localStorage.setItem(k, JSON.stringify(value));
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+  function normalizeText_(v){ return String(v || '').toLowerCase().trim(); }
+  function normalizeWords_(v){ return normalizeText_(v).replace(/\s+/g, ' '); }
+  function isTypingTarget_(el){
+    if (!el) return false;
+    var tag = String(el.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return true;
+    if (el.isContentEditable) return true;
+    return false;
+  }
+  function logUiEvent_(action, context){
+    try {
+      if (!global.google || !google.script || !google.script.run) return;
+      google.script.run
+        .withFailureHandler(function(){})
+        .logUiEvent(String(action || ''), (context && typeof context === 'object') ? context : {});
+    } catch (_) {}
+  }
+
+  var Workspace = {
+    _statePrefix: 'workspace_state_v1:',
+    _presetPrefix: 'workspace_presets_v1:',
+    saveState: function(scope, state){
+      if (!scope || !state || typeof state !== 'object') return false;
+      var payload = Object.assign({}, state, { updatedAtIso: new Date().toISOString() });
+      return storageSet_(this._statePrefix + String(scope), payload);
+    },
+    loadState: function(scope, fallback){
+      if (!scope) return fallback || null;
+      return storageGet_(this._statePrefix + String(scope), fallback || null);
+    },
+    listPresets: function(scope){
+      if (!scope) return [];
+      var list = storageGet_(this._presetPrefix + String(scope), []);
+      if (!Array.isArray(list)) return [];
+      return list.slice().sort(function(a, b){
+        return String((b && b.updatedAtIso) || '').localeCompare(String((a && a.updatedAtIso) || ''));
+      });
+    },
+    savePreset: function(scope, name, state){
+      if (!scope || !state || typeof state !== 'object') return null;
+      var cleanName = String(name || '').trim();
+      if (!cleanName) return null;
+      var list = this.listPresets(scope);
+      var id = randId_();
+      var entry = {
+        id: id,
+        role: String(scope || ''),
+        name: cleanName,
+        view: String(state.view || ''),
+        filters: (state.filters && typeof state.filters === 'object') ? state.filters : {},
+        sort: (state.sort && typeof state.sort === 'object') ? state.sort : {},
+        state: state,
+        updatedAtIso: new Date().toISOString()
+      };
+      list = list.filter(function(p){ return normalizeWords_(p && p.name) !== normalizeWords_(cleanName); });
+      list.unshift(entry);
+      storageSet_(this._presetPrefix + String(scope), list.slice(0, 25));
+      return entry;
+    },
+    loadPreset: function(scope, id){
+      var list = this.listPresets(scope);
+      return list.find(function(p){ return String((p && p.id) || '') === String(id || ''); }) || null;
+    },
+    deletePreset: function(scope, id){
+      if (!scope || !id) return false;
+      var list = this.listPresets(scope);
+      var next = list.filter(function(p){ return String((p && p.id) || '') !== String(id || ''); });
+      return storageSet_(this._presetPrefix + String(scope), next);
+    }
+  };
+
+  var CommandPalette = {
+    _enabled: true,
+    _role: '',
+    _commands: [],
+    _commandById: Object.create(null),
+    _goMap: {},
+    _recentKey: 'cmdp_recent_v1',
+    _recentIds: [],
+    _open: false,
+    _activeIndex: 0,
+    _filtered: [],
+    _goPendingAt: 0,
+    _onUnhandledShortcut: null,
+    _els: null,
+
+    init: function(opts){
+      var options = (opts && typeof opts === 'object') ? opts : {};
+      this._role = String(options.role || '').trim();
+      this._enabled = options.enabled !== false;
+      this._onUnhandledShortcut = typeof options.onUnhandledShortcut === 'function' ? options.onUnhandledShortcut : null;
+      this._goMap = (options.goMap && typeof options.goMap === 'object') ? options.goMap : {};
+      this._recentIds = storageGet_(this._recentKey + ':' + this._role, []);
+      if (!Array.isArray(this._recentIds)) this._recentIds = [];
+      this._ensureDom_();
+      this._bind_();
+      this.render_('');
+    },
+
+    setEnabled: function(enabled){
+      this._enabled = enabled !== false;
+      if (!this._enabled) this.close();
+    },
+
+    setGoMap: function(mapObj){
+      this._goMap = (mapObj && typeof mapObj === 'object') ? mapObj : {};
+    },
+
+    setUnhandledShortcutHandler: function(fn){
+      this._onUnhandledShortcut = typeof fn === 'function' ? fn : null;
+    },
+
+    registerCommands: function(roleOrCommands, maybeCommands){
+      var incoming = [];
+      if (Array.isArray(roleOrCommands)) {
+        incoming = roleOrCommands;
+      } else {
+        var nextRole = String(roleOrCommands || '').trim();
+        if (nextRole && nextRole !== this._role) {
+          this._role = nextRole;
+          this._recentIds = storageGet_(this._recentKey + ':' + this._role, []);
+          if (!Array.isArray(this._recentIds)) this._recentIds = [];
+        }
+        incoming = Array.isArray(maybeCommands) ? maybeCommands : [];
+      }
+      this._commandById = Object.create(null);
+      for (var i = 0; i < incoming.length; i++) {
+        var c = incoming[i] || {};
+        var id = String(c.id || '').trim();
+        var title = String(c.title || '').trim();
+        if (!id || !title || typeof c.run !== 'function') continue;
+        this._commandById[id] = {
+          id: id,
+          title: title,
+          hint: String(c.hint || '').trim(),
+          group: String(c.group || 'Commands').trim() || 'Commands',
+          keywords: String(c.keywords || '').trim(),
+          shortcut: String(c.shortcut || '').trim(),
+          run: c.run
+        };
+      }
+      this._commands = Object.keys(this._commandById).map(function(id){ return CommandPalette._commandById[id]; });
+      this.render_(this._els && this._els.input ? this._els.input.value : '');
+    },
+
+    runCommand: function(commandId, context){
+      var id = String(commandId || '').trim();
+      if (!id) return false;
+      var cmd = this._commandById[id];
+      if (!cmd || typeof cmd.run !== 'function') return false;
+      try {
+        cmd.run((context && typeof context === 'object') ? context : {});
+        this._pushRecent_(id);
+        logUiEvent_('ui_command_used', { role: this._role, commandId: id });
+        return true;
+      } catch (_) {
+        return false;
+      }
+    },
+
+    open: function(){
+      if (!this._enabled) return;
+      this._ensureDom_();
+      this._open = true;
+      if (this._els && this._els.overlay) this._els.overlay.classList.add('open');
+      if (this._els && this._els.input) {
+        this._els.input.value = '';
+        this._els.input.focus();
+      }
+      this.render_('');
+    },
+
+    close: function(){
+      this._open = false;
+      if (this._els && this._els.overlay) this._els.overlay.classList.remove('open');
+    },
+
+    toggle: function(){
+      if (this._open) this.close();
+      else this.open();
+    },
+
+    _pushRecent_: function(id){
+      this._recentIds = this._recentIds.filter(function(v){ return v !== id; });
+      this._recentIds.unshift(id);
+      this._recentIds = this._recentIds.slice(0, 10);
+      storageSet_(this._recentKey + ':' + this._role, this._recentIds);
+    },
+
+    _ensureDom_: function(){
+      if (this._els && this._els.overlay) return;
+      var overlay = document.createElement('div');
+      overlay.className = 'cmdp-overlay';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.innerHTML = (
+        '<div class="cmdp-shell">' +
+          '<div class="cmdp-head"><input class="cmdp-input" type="text" aria-label="Search commands" placeholder="Type a command..." /></div>' +
+          '<div class="cmdp-body" role="listbox" aria-label="Command results"></div>' +
+          '<div class="cmdp-foot"><span>Enter: run</span><span>Esc: close</span><span>Ctrl/Cmd+K: toggle</span></div>' +
+        '</div>'
+      );
+      document.body.appendChild(overlay);
+      var input = overlay.querySelector('.cmdp-input');
+      var body = overlay.querySelector('.cmdp-body');
+      this._els = { overlay: overlay, input: input, body: body };
+      var self = this;
+      overlay.addEventListener('click', function(e){
+        if (e.target === overlay) self.close();
+      });
+      input.addEventListener('input', function(){ self.render_(input.value); });
+      body.addEventListener('click', function(e){
+        var el = e.target.closest('[data-cmd-id]');
+        if (!el) return;
+        var id = String(el.getAttribute('data-cmd-id') || '');
+        if (!id) return;
+        self.close();
+        self.runCommand(id);
+      });
+    },
+
+    render_: function(query){
+      if (!this._els || !this._els.body) return;
+      var q = normalizeWords_(query || '');
+      var list = this._commands.slice();
+      var matches = !q ? list : list.filter(function(c){
+        var hay = normalizeWords_([c.title, c.hint, c.keywords, c.group].join(' '));
+        return hay.indexOf(q) >= 0;
+      });
+      var recent = [];
+      var recentSeen = Object.create(null);
+      if (!q && this._recentIds.length) {
+        for (var i = 0; i < this._recentIds.length; i++) {
+          var recentCmd = this._commandById[this._recentIds[i]];
+          if (!recentCmd) continue;
+          if (matches.indexOf(recentCmd) < 0) continue;
+          if (recentSeen[recentCmd.id]) continue;
+          recentSeen[recentCmd.id] = true;
+          recent.push(recentCmd);
+        }
+      }
+      var normal = matches.filter(function(c){ return !recentSeen[c.id]; });
+      var filtered = recent.concat(normal);
+
+      this._filtered = filtered;
+      this._activeIndex = Math.max(0, Math.min(this._activeIndex, Math.max(filtered.length - 1, 0)));
+
+      var html = '';
+      var renderItem = function(c2, idx){
+        return (
+          '<div class="cmdp-item ' + (idx === CommandPalette._activeIndex ? 'active' : '') + '" role="option" aria-selected="' + (idx === CommandPalette._activeIndex ? 'true' : 'false') + '" data-cmd-id="' + CommandPalette._esc_(c2.id) + '">' +
+            '<div>' +
+              '<div class="cmdp-title">' + CommandPalette._esc_(c2.title) + '</div>' +
+              '<div class="cmdp-hint">' + CommandPalette._esc_(c2.hint || '') + '</div>' +
+            '</div>' +
+            '<div class="cmdp-hint">' + CommandPalette._esc_(c2.shortcut || '') + '</div>' +
+          '</div>'
+        );
+      };
+      if (recent.length) {
+        html += '<div class="cmdp-group">Recent Actions</div>';
+        for (var j = 0; j < recent.length; j++) {
+          html += renderItem(recent[j], j);
+        }
+      }
+      var prevGroup = '';
+      for (var k = 0; k < normal.length; k++) {
+        var c3 = normal[k];
+        var idx2 = recent.length + k;
+        if (c3.group !== prevGroup) {
+          prevGroup = c3.group;
+          html += '<div class="cmdp-group">' + this._esc_(c3.group) + '</div>';
+        }
+        html += renderItem(c3, idx2);
+      }
+      if (!filtered.length) html = '<div class="cmdp-item"><div class="cmdp-hint">No commands found.</div></div>';
+      this._els.body.innerHTML = html;
+    },
+
+    _esc_: function(v){
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    },
+
+    _bind_: function(){
+      if (this._bound) return;
+      this._bound = true;
+      var self = this;
+      document.addEventListener('keydown', function(e){
+        if (!self._enabled) return;
+        var key = String(e.key || '').toLowerCase();
+        var isMetaK = key === 'k' && (e.metaKey || e.ctrlKey);
+        if (isMetaK) {
+          e.preventDefault();
+          self.toggle();
+          return;
+        }
+
+        if (self._open) {
+          if (key === 'escape') { e.preventDefault(); self.close(); return; }
+          if (key === 'tab') { e.preventDefault(); if (self._els && self._els.input) self._els.input.focus(); return; }
+          if (key === 'arrowdown') { e.preventDefault(); self._activeIndex = Math.min(self._activeIndex + 1, Math.max(self._filtered.length - 1, 0)); self.render_(self._els.input.value); return; }
+          if (key === 'arrowup') { e.preventDefault(); self._activeIndex = Math.max(self._activeIndex - 1, 0); self.render_(self._els.input.value); return; }
+          if (key === 'enter') {
+            e.preventDefault();
+            var chosen = self._filtered[self._activeIndex];
+            if (!chosen) return;
+            self.close();
+            self.runCommand(chosen.id);
+            return;
+          }
+          return;
+        }
+
+        if (isTypingTarget_(e.target)) return;
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+        var now = nowMs_();
+        if (key === 'g') {
+          self._goPendingAt = now;
+          return;
+        }
+        if (self._goPendingAt && (now - self._goPendingAt) <= 1200) {
+          self._goPendingAt = 0;
+          var cmdId = self._goMap[key];
+          if (cmdId) {
+            e.preventDefault();
+            self.runCommand(cmdId);
+            return;
+          }
+        }
+        self._goPendingAt = 0;
+
+        if (key === 'j' || key === 'k' || key === 'a' || key === 'd' || key === 'w') {
+          if (typeof self._onUnhandledShortcut === 'function') {
+            var handled = !!self._onUnhandledShortcut(key, e);
+            if (handled) e.preventDefault();
+          }
+        }
+      });
+    }
+  };
+
+  global.AppCommandPalette = CommandPalette;
+  global.AppWorkspaceMemory = Workspace;
+  global.logUiEvent = logUiEvent_;
+  global.registerCommands = function(role, commands){
+    if (Array.isArray(role)) return CommandPalette.registerCommands(role);
+    return CommandPalette.registerCommands(role, commands);
+  };
+  global.runCommand = function(commandId, context){
+    return CommandPalette.runCommand(commandId, context);
+  };
+})(window);
+</script>

@@ -1,0 +1,3181 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    :root {
+      --bg: var(--ds-bg);
+      --card: var(--ds-surface);
+      --border: var(--ds-line);
+      --text: var(--ds-ink);
+      --muted: var(--ds-muted);
+      --primary: var(--ds-brand);
+      --primary-soft: var(--ds-brand-soft);
+      --success: var(--ds-success);
+      --danger: var(--ds-danger);
+      --warning: var(--ds-warning);
+      --holiday: #f1e5cf;
+      --shadow: var(--ds-shadow-2);
+    }
+
+    * { box-sizing: border-box; }
+    body.enterprise-page { padding: 24px; color: var(--text); }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+    }
+
+    .header h2 {
+      margin: 0;
+      font-size: 40px;
+      letter-spacing: -.4px;
+    }
+
+    .user-info {
+      font-size: 17px;
+      color: var(--muted);
+      text-align: right;
+      line-height: 1.3;
+    }
+
+    .user-name {
+      font-weight: 800;
+      color: var(--primary);
+      font-size: 26px;
+    }
+
+    .tab-nav {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .tab-nav button {
+      border: 1px solid var(--border);
+      background: #f8fbff;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 14px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .tab-nav button.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .controls-area {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .pto-counter {
+      background: #ecfaf2;
+      color: #17643e;
+      border: 1px solid #c4ebd6;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .leadtime-counter {
+      margin-top: 8px;
+      background: #fff7e8;
+      color: #8a5d12;
+      border: 1px solid #f0d8ad;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12px;
+      text-align: right;
+    }
+
+    .month-nav { display: flex; align-items: center; gap: 14px; }
+    .month-nav h3 { margin: 0; min-width: 230px; text-align: center; font-size: 30px; }
+
+    .nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid #c7d2e3;
+      background: white;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .nav-btn:hover { background: #eef3fb; }
+
+    .request-window-banner {
+      margin-bottom: 10px;
+    }
+    .calendar-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 0 0 10px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+    }
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid #dbe4f2;
+      border-radius: 999px;
+      background: #f8fbff;
+      color: #334155;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+    }
+    .legend-chip .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+    .legend-chip.approved .dot { background: #18673f; }
+    .legend-chip.pending .dot { background: #9a6200; }
+    .legend-chip.denied .dot { background: #9d1f31; }
+    .legend-chip.full .dot { background: #b42318; }
+    .legend-chip.waitlisted .dot { background: #8a5d12; }
+    .legend-chip.past .dot { background: #64748b; }
+
+    .calendar-main-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 12px;
+      align-items: start;
+    }
+    .calendar-stage {
+      min-width: 0;
+    }
+    .request-sidebar {
+      position: sticky;
+      top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+    .selection-rail {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      padding: 10px 12px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, .08);
+      min-height: 140px;
+    }
+    .selection-rail h4 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      color: #0f172a;
+    }
+    .selection-rail .meta {
+      font-size: 12px;
+      color: #55627a;
+      margin-bottom: 8px;
+      line-height: 1.35;
+    }
+    .selection-rail ul {
+      margin: 0;
+      padding-left: 18px;
+      max-height: 220px;
+      overflow: auto;
+      font-size: 12px;
+      color: #1f2937;
+    }
+    .selection-rail .hint {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #64748b;
+      line-height: 1.35;
+    }
+
+    .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin-top: 14px; }
+    .day-header { text-align: center; font-weight: 700; color: #64748b; padding-bottom: 6px; font-size: 15px; }
+
+    .day {
+      background: #f8fafd;
+      border: 1px solid var(--border);
+      min-height: 110px;
+      padding: 8px;
+      cursor: pointer;
+      transition: .15s ease;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .day:hover { background: #eff4fb; border-color: #b7c6de; }
+    .day.selected-request { background: #e7f0ff; border: 2px solid var(--primary); padding: 7px; }
+    .day.selected-cancel { background: #ffedef; border: 2px solid var(--danger); padding: 7px; }
+    .day.disabled { background: #f1f4f8; color: #9aa6ba; cursor: not-allowed; }
+    .day.holiday { background: var(--holiday); }
+
+    .date-num { font-weight: 800; font-size: 30px; margin-bottom: 4px; color: #111827; }
+    .status-badge {
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      margin-top: 4px;
+      display: inline-block;
+      font-weight: 600;
+      width: fit-content;
+    }
+
+    .approved { background: #e7f7ee; color: #18673f; }
+    .pending { background: #fff5de; color: #9a6200; }
+    .denied { background: #ffe8ea; color: #9d1f31; }
+    .past { background: #edf1f7; color: #607086; }
+
+    .bar-container { margin-top: auto; padding-top: 8px; }
+    .bar-bg { background: #e2e8f0; height: 6px; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--success); }
+    .bar-fill.good { background: var(--success); }
+    .bar-fill.warn { background: var(--warning); }
+    .bar-fill.full { background: var(--danger); }
+    .cap-text { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; margin-bottom: 4px; }
+
+    .action-row {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+    .request-panel {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, .08);
+      padding: 14px 14px 16px;
+    }
+    .request-panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .request-panel-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .mode-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .mode-toggle {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .mode-btn {
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 11px;
+      background: #fff;
+      color: #334155;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .mode-btn.active {
+      background: #e7f0ff;
+      border-color: var(--primary);
+      color: #0f3d86;
+    }
+    .mode-btn.cancel.active {
+      background: #ffedef;
+      border-color: var(--danger);
+      color: #8f2130;
+    }
+    .mode-legend {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .request-controls {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+      flex-direction: column;
+    }
+    .request-controls label {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-weight: 700;
+    }
+    .request-controls select {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      background: #fff;
+      color: #111827;
+      width: 100%;
+    }
+
+    #selCount { font-weight: 600; color: #6b7280; }
+
+    .request-actions {
+      display: grid;
+      gap: 8px;
+    }
+
+    #submitRequestBtn,
+    #cancelSelectedBtn {
+      padding: 11px 18px;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: .2s;
+      font-size: 14px;
+      width: 100%;
+    }
+
+    .btn-submit { background: var(--primary); }
+    .btn-cancel { background: var(--danger); }
+    .btn-disabled { background: #b6becb; cursor: not-allowed; }
+
+    .history-wrap {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      background: #f7faff;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .history-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background: #fff;
+    }
+    .history-actions .btn-inline-cancel {
+      padding: 7px 11px;
+    }
+
+    table.history-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+    }
+
+    .history-table th,
+    .history-table td {
+      border-bottom: 1px solid #edf2f8;
+      text-align: left;
+      padding: 11px 12px;
+      font-size: 14px;
+    }
+
+    .history-table th {
+      background: #fcfdff;
+      color: #5f6b7d;
+      font-weight: 600;
+    }
+
+    .btn-inline-cancel {
+      border: 1px solid #efb2b2;
+      background: #fff2f2;
+      color: #b42318;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-inline-cancel:disabled {
+      background: #f2f4f7;
+      border-color: #dbe1ea;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .empty-state {
+      padding: 18px;
+      color: var(--muted);
+      font-size: 14px;
+      text-align: center;
+      background: #fff;
+    }
+
+    .holiday-bid-wrap {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #f8fbff;
+    }
+
+    .holiday-bid-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .holiday-bid-row {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      padding: 10px;
+      margin-top: 10px;
+    }
+
+    .holiday-bid-row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    .holiday-bid-grid label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .holiday-bid-grid input,
+    .holiday-bid-grid select {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .holiday-bid-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 12px;
+    }
+
+    .holiday-bid-rows {
+      justify-content: flex-start;
+    }
+
+    .holiday-bid-add-btn {
+      width: auto;
+      height: auto;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border: 1px solid #b8c9e8;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffffff 0%, #f2f7ff 100%);
+      color: #154a96;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: .01em;
+      box-shadow: 0 8px 18px rgba(21, 74, 150, .12);
+      transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease, background .16s ease;
+    }
+
+    .holiday-bid-add-btn:hover {
+      background: linear-gradient(180deg, #ffffff 0%, #e7f0ff 100%);
+      border-color: #8fb0e6;
+      box-shadow: 0 12px 24px rgba(21, 74, 150, .18);
+      transform: translateY(-1px);
+    }
+
+    .holiday-bid-add-btn:active {
+      transform: translateY(0);
+      box-shadow: 0 6px 14px rgba(21, 74, 150, .14);
+    }
+
+    .holiday-bid-add-btn .plus {
+      width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      background: #154a96;
+      color: #fff;
+      font-size: 15px;
+      line-height: 1;
+      box-shadow: inset 0 -1px 0 rgba(255,255,255,.18);
+    }
+
+    .holiday-bid-note {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .holiday-bid-existing {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .holiday-bid-existing-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .holiday-bid-existing-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      padding: 12px;
+    }
+
+    .holiday-bid-existing-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+    }
+
+    .holiday-bid-existing-label {
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      margin-bottom: 4px;
+    }
+
+    .holiday-bid-existing-value {
+      color: #0f172a;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .holiday-bid-existing-edit {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .holiday-bid-existing-edit label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .holiday-bid-existing-edit input,
+    .holiday-bid-existing-edit select {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .holiday-bid-existing-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 12px;
+    }
+
+    #loading {
+      position: fixed;
+      inset: 0;
+      background: rgba(255,255,255,.92);
+      z-index: 13000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .loading-card{
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:12px;
+      box-shadow:0 16px 36px rgba(15, 23, 42, .25);
+      padding:14px 16px;
+      width:min(560px, 92vw);
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .loading-spin{
+      width:24px;
+      height:24px;
+      border:3px solid #c7d2e3;
+      border-top-color: var(--primary);
+      border-radius:50%;
+      animation: busy-spin 0.9s linear infinite;
+      flex: 0 0 auto;
+    }
+    .loading-text { font-size: 14px; color: #334155; font-weight: 600; line-height: 1.35; }
+
+    .error-msg {
+      color: #b42318;
+      margin-top: 15px;
+      font-weight: 700;
+      text-align: center;
+      padding: 10px 12px;
+      background: #fee4e2;
+      border-radius: 8px;
+    }
+    .notice-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, .42);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 99999;
+    }
+    .notice-card {
+      width: min(560px, 92vw);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, .25);
+      padding: 14px 16px;
+    }
+    .notice-title {
+      margin: 0 0 8px 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .notice-body {
+      margin: 0;
+      font-size: 15px;
+      color: #334155;
+      white-space: pre-wrap;
+    }
+    .notice-actions {
+      margin-top: 12px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .notice-btn {
+      border: 1px solid #c7d2e3;
+      background: #f8fbff;
+      color: #0f172a;
+      border-radius: 8px;
+      padding: 7px 12px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .notice-btn.primary {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #fff;
+    }
+    .busy-overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255,255,255,.74);
+      backdrop-filter: blur(1px);
+      z-index: 99998;
+    }
+    .busy-card {
+      width: min(560px, 92vw);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, .25);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .busy-spin {
+      width: 24px;
+      height: 24px;
+      border: 3px solid #c7d2e3;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: busy-spin 0.9s linear infinite;
+      flex: 0 0 auto;
+    }
+    .busy-text { font-size: 14px; color: #334155; font-weight: 600; line-height: 1.35; }
+    @keyframes busy-spin { to { transform: rotate(360deg); } }
+    .holiday-bid-submit-btn {
+      padding:10px 14px;
+      border:none;
+      border-radius:10px;
+      color:#fff;
+      font-weight:700;
+      cursor:pointer;
+    }
+    @media (max-width: 1020px) {
+      .calendar-main-layout {
+        grid-template-columns: 1fr;
+      }
+      .request-sidebar {
+        position: static;
+      }
+    }
+  </style>
+  <?!= include('DesignSystem'); ?>
+  <?!= include('CommandPalette'); ?>
+</head>
+<body class="enterprise-page">
+
+<div id="loading" aria-live="polite">
+  <div class="loading-card">
+    <div class="loading-spin" aria-hidden="true"></div>
+    <div class="loading-text">Loading adjuster portal...</div>
+  </div>
+  <div id="errorDisplay" class="error-msg" style="display:none"></div>
+</div>
+
+<div class="container" id="mainApp" style="display:none">
+  <div class="app-hero">
+    <div class="app-hero-main">
+      <div class="app-hero-eyebrow">Personal Workspace</div>
+      <h2 class="app-hero-title">Time-Off Planner</h2>
+    </div>
+    <div class="app-hero-side">
+      <div class="user-info">
+        <div>Welcome, <span id="displayUser" class="user-name"></span></div>
+        <div id="displayBucket"></div>
+      </div>
+      <div class="app-hero-side-copy">Select days directly from the calendar and submit with confidence before peak staffing windows.</div>
+    </div>
+  </div>
+
+  <div class="tab-nav">
+    <button id="tabCalendar" class="active" data-action="set-tab" data-tab="calendar">Calendar & Requests</button>
+    <button id="tabHolidayBid" style="display:none" data-action="set-tab" data-tab="holidaybid">Holiday Bid</button>
+    <button id="tabHistory" data-action="set-tab" data-tab="history">My PTO & Cancellations</button>
+  </div>
+
+  <div id="view-calendar">
+    <div class="controls-area">
+      <div class="month-nav">
+        <button class="nav-btn" data-action="change-month" data-offset="-1">&#9664;</button>
+        <h3 id="monthTitle"></h3>
+        <button class="nav-btn" data-action="change-month" data-offset="1">&#9654;</button>
+      </div>
+      <div class="pto-counter">
+        PTO Used: <span id="ptoUsedCount">0</span>
+        <div class="leadtime-counter">Minimum Notice: <span id="minimumDaysBeforeCount">1</span> business day(s)</div>
+      </div>
+    </div>
+
+    <div id="requestWindowBanner" class="ent-state-banner muted request-window-banner">Request window status unavailable.</div>
+    <div id="calendarLegend" class="calendar-legend"></div>
+    <div class="calendar-main-layout">
+      <div class="calendar-stage">
+        <div class="grid" id="calGrid"></div>
+      </div>
+      <aside class="request-sidebar" aria-label="Submit request workspace">
+        <div id="selectionRail" class="selection-rail" aria-live="polite"></div>
+        <div class="request-panel">
+          <div class="action-row">
+            <div class="request-panel-head">
+              <div class="request-panel-title">Submit Request</div>
+              <span id="selCount">0 selected</span>
+            </div>
+            <div class="mode-controls">
+              <div class="mode-toggle" role="group" aria-label="Calendar mode">
+                <button id="modeRequestBtn" class="mode-btn active" type="button" data-action="set-mode" data-mode="request">Request Mode</button>
+                <button id="modeCancelBtn" class="mode-btn cancel" type="button" data-action="set-mode" data-mode="cancel">Cancel Mode</button>
+              </div>
+              <div id="modeLegend" class="mode-legend">Request mode: click available days to request PTO.</div>
+            </div>
+            <div class="request-controls">
+              <label id="requestLeaveTypeWrap" style="display:none;">Request Type
+                <select id="requestLeaveType">
+                  <option value="PTO">PTO</option>
+                </select>
+              </label>
+              <label>Duration
+                <select id="requestDuration">
+                  <option value="full">Full Day</option>
+                  <option value="half">Half Day</option>
+                </select>
+              </label>
+              <label id="requestHalfSideWrap" style="display:none;">Half-Day Side
+                <select id="requestHalfSide">
+                  <option value="">Select</option>
+                  <option value="AM">AM</option>
+                  <option value="PM">PM</option>
+                </select>
+              </label>
+            </div>
+            <div class="request-actions">
+              <button id="submitRequestBtn" class="btn-disabled" data-action="submit-request" disabled>Submit Request</button>
+              <button id="cancelSelectedBtn" class="btn-disabled" data-action="cancel-selected" disabled>Cancel Selected</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="view-history" style="display:none;">
+    <div class="history-wrap">
+      <div class="history-header">
+        <div>All of your PTO / Time Off requests</div>
+        <div id="historyMeta">Only future approved or pending requests can be canceled.</div>
+      </div>
+      <div class="history-actions">
+        <span id="historySelCount" class="muted">0 selected</span>
+        <button id="btnHistorySelectAll" class="btn-inline-cancel" type="button" data-action="history-select-all">Select All Cancellable</button>
+        <button id="btnHistoryClear" class="btn-inline-cancel" type="button" data-action="history-clear">Clear</button>
+        <button id="btnHistoryCancelSelected" class="btn-inline-cancel" type="button" data-action="history-cancel-selected" disabled>Cancel Selected</button>
+      </div>
+      <div id="historyBody"></div>
+    </div>
+  </div>
+
+  <div id="view-holidaybid" style="display:none;">
+    <div class="holiday-bid-wrap">
+      <div><strong>Open Holiday Bids</strong></div>
+      <div id="holidayBidPeriodsList" class="holiday-bid-note">No open holiday bids.</div>
+      <div id="holidayBidRows"></div>
+      <div class="holiday-bid-actions holiday-bid-rows">
+        <button id="btnHolidayBidAddRow" class="holiday-bid-add-btn" data-action="holidaybid-add-row">
+          <span class="plus" aria-hidden="true">+</span>
+          <span>Add Another Option</span>
+        </button>
+      </div>
+      <div class="holiday-bid-note">Requests are saved as Pending during open Holiday Bid periods. Weekend and holiday dates are skipped.</div>
+      <div class="holiday-bid-actions">
+        <button id="holidayBidSubmitBtn" class="btn-submit holiday-bid-submit-btn" data-action="holidaybid-submit">Submit All Holiday Bid Requests</button>
+      </div>
+      <div class="holiday-bid-existing">
+        <div><strong>Your Holiday Bid Requests</strong></div>
+        <div id="holidayBidExistingMeta" class="holiday-bid-note">No Holiday Bid requests yet.</div>
+        <div id="holidayBidExistingList" class="holiday-bid-existing-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="noticeOverlay" class="notice-overlay" role="dialog" aria-modal="true" aria-labelledby="noticeTitle" aria-describedby="noticeBody">
+  <div class="notice-card">
+    <h3 id="noticeTitle" class="notice-title">Notice</h3>
+    <p id="noticeBody" class="notice-body"></p>
+    <div class="notice-actions">
+      <button id="noticeCancel" class="notice-btn" type="button" style="display:none">Cancel</button>
+      <button id="noticeOk" class="notice-btn primary" type="button">OK</button>
+    </div>
+  </div>
+</div>
+<div id="busyOverlay" class="busy-overlay" aria-hidden="true">
+  <div class="busy-card">
+    <div class="busy-spin" aria-hidden="true"></div>
+    <div id="busyText" class="busy-text">Loading adjuster data...</div>
+  </div>
+</div>
+
+<script>
+  let DATA = {};
+  let viewDate = new Date();
+  let selection = new Set();
+  let selectionMode = 'request';
+  let activeTab = 'calendar';
+  let APP_INDEX = null;
+  let historyCancelSelection = new Set();
+  let holidayBidEditState = null;
+  let actionInFlight = false;
+  let actionWatchdog = null;
+  let bootWatchdog = null;
+  const ACTION_TIMEOUT_MS = 90000;
+  const LOAD_SLOW_MS = 120000;
+  const WRITE_RELOAD_DELAY_MS = 1200;
+  let noticeResolver = null;
+  let noticeIsConfirm = false;
+  let busyDepth = 0;
+  let busyLockClose = false;
+  let FEATURE_FLAGS = { EnableCommandPalette: true, EnableSmartWorkbench: true, EnableWorkspaceMemory: true };
+  let CURRENT_DATA_VERSION = '';
+  let __adjusterBgTimer = null;
+  let __adjusterLoadInFlight = false;
+  let __adjusterLoadPending = false;
+  let __adjusterLoadSeq = 0;
+  let __adjusterPostWriteReloadTimer = null;
+  let __adjusterRetryTimer = null;
+  let __adjusterRetryCount = 0;
+
+  function adjusterIsEmbeddedPortal_() {
+    try {
+      const params = new URLSearchParams(String((window && window.location && window.location.search) || ''));
+      if (params.get('embed') === '1') return true;
+    } catch (_) {}
+    try {
+      return window.parent && window.parent !== window;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  function isAdjusterConcurrencyError_(err) {
+    const message = String((err && err.message) ? err.message : err || '').trim().toLowerCase();
+    return /too many simultaneous invocations/i.test(message) && /spreadsheet/i.test(message);
+  }
+
+  function scheduleAdjusterLoadRetry_(err) {
+    if (!isAdjusterConcurrencyError_(err)) return false;
+    if (__adjusterRetryTimer) clearTimeout(__adjusterRetryTimer);
+    const attempt = Math.min(__adjusterRetryCount + 1, 4);
+    __adjusterRetryCount = attempt;
+    const delayMs = Math.min(1500 * Math.pow(2, attempt - 1), 12000);
+    setBusy(false);
+    if (bootWatchdog) {
+      clearTimeout(bootWatchdog);
+      bootWatchdog = null;
+    }
+    notifyPortalHost_('loading', { retrying: true, delayMs: delayMs });
+    const el = document.getElementById('errorDisplay');
+    if (el) {
+      el.style.display = 'block';
+      el.textContent = 'Sheets is busy right now. Retrying...';
+    }
+    __adjusterRetryTimer = setTimeout(() => {
+      __adjusterRetryTimer = null;
+      if (!__adjusterLoadInFlight && !actionInFlight) loadData(true);
+    }, delayMs);
+    return true;
+  }
+  let restoredRequestLeaveType = 'PTO';
+
+  function adjusterCurrentMonthStart_() {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+  }
+
+  function adjusterWorkspaceScope_(){ return 'adjuster'; }
+  function adjusterWorkspaceEnabled_(){ return FEATURE_FLAGS.EnableWorkspaceMemory !== false && typeof AppWorkspaceMemory !== 'undefined'; }
+  function adjusterCommandPaletteEnabled_(){ return FEATURE_FLAGS.EnableCommandPalette !== false && typeof AppCommandPalette !== 'undefined'; }
+
+  function updateAdjusterMetaFromPayload_(payload){
+    const p = (payload && typeof payload === 'object') ? payload : {};
+    const meta = (p.meta && typeof p.meta === 'object') ? p.meta : {};
+    if (meta && meta.featureFlags && typeof meta.featureFlags === 'object') {
+      FEATURE_FLAGS = Object.assign({}, FEATURE_FLAGS, meta.featureFlags);
+    }
+    const nextVersion = String((meta && meta.dataVersion) || '');
+    if (CURRENT_DATA_VERSION && nextVersion && CURRENT_DATA_VERSION !== nextVersion && selection.size) {
+      showNotice('Data refreshed while you have unsaved selections. Review before submitting.');
+    }
+    if (nextVersion) CURRENT_DATA_VERSION = nextVersion;
+    updateAdjusterFreshnessBadge_(meta);
+    if (typeof AppCommandPalette !== 'undefined') {
+      AppCommandPalette.setEnabled(FEATURE_FLAGS.EnableCommandPalette !== false);
+      if (FEATURE_FLAGS.EnableCommandPalette !== false) rebuildAdjusterCommandPalette_();
+    }
+  }
+
+  function updateAdjusterFreshnessBadge_(meta){
+    const host = document.getElementById('displayBucket');
+    if (!host) return;
+    let el = document.getElementById('adjusterFreshnessBadge');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'adjusterFreshnessBadge';
+      el.style.fontSize = '12px';
+      el.style.color = '#64748b';
+      el.style.marginTop = '4px';
+      host.insertAdjacentElement('afterend', el);
+    }
+    const generatedAtIso = String((meta && meta.generatedAtIso) || '').trim();
+    if (!generatedAtIso) return;
+    const d = new Date(generatedAtIso);
+    const timeText = isNaN(d) ? generatedAtIso : d.toLocaleTimeString();
+    el.textContent = `${meta && meta.partial ? 'Partial preview' : 'Full data'} synced ${timeText}`;
+  }
+
+  function collectAdjusterWorkspaceState_(){
+    const monthIso = `${viewDate.getFullYear()}-${String(viewDate.getMonth() + 1).padStart(2, '0')}-01`;
+    return {
+      updatedAtIso: new Date().toISOString(),
+      activeTab: String(activeTab || 'calendar'),
+      selectionMode: String(selectionMode || 'request'),
+      viewMonthIso: monthIso,
+      requestLeaveType: String((document.getElementById('requestLeaveType') || {}).value || 'PTO'),
+      requestDuration: String((document.getElementById('requestDuration') || {}).value || 'full'),
+      requestHalfSide: String((document.getElementById('requestHalfSide') || {}).value || '')
+    };
+  }
+
+  function saveAdjusterWorkspaceState_(){
+    if (!adjusterWorkspaceEnabled_()) return;
+    try { AppWorkspaceMemory.saveState(adjusterWorkspaceScope_(), collectAdjusterWorkspaceState_()); } catch (_) {}
+  }
+
+  function restoreAdjusterWorkspaceState_(){
+    if (!adjusterWorkspaceEnabled_()) return;
+    const state = AppWorkspaceMemory.loadState(adjusterWorkspaceScope_(), null);
+    if (!state || typeof state !== 'object') return;
+    restoredRequestLeaveType = String(state.requestLeaveType || 'PTO') || 'PTO';
+    const durationSel = document.getElementById('requestDuration');
+    const sideSel = document.getElementById('requestHalfSide');
+    if (durationSel && state.requestDuration != null) durationSel.value = String(state.requestDuration || 'full');
+    if (sideSel && state.requestHalfSide != null) sideSel.value = String(state.requestHalfSide || '');
+    // Always start on Calendar on first load; do not restore prior tab.
+    const mode = String(state.selectionMode || '').trim().toLowerCase();
+    if (mode === 'request' || mode === 'cancel') selectionMode = mode;
+  }
+
+  function getAdjusterExtraLeaveOptions_() {
+    const options = (((DATA || {}).adjusterLeaveOptions || {}).options);
+    return Array.isArray(options)
+      ? options.filter(opt => {
+          const type = String((opt && opt.type) || '').trim();
+          return type && type.toUpperCase() !== 'PTO';
+        })
+      : [];
+  }
+
+  function getSelectedRequestLeaveType_() {
+    return String((document.getElementById('requestLeaveType') || {}).value || 'PTO').trim() || 'PTO';
+  }
+
+  function renderRequestLeaveTypeControl_() {
+    const wrap = document.getElementById('requestLeaveTypeWrap');
+    const sel = document.getElementById('requestLeaveType');
+    if (!wrap || !sel) return;
+    const extraOptions = getAdjusterExtraLeaveOptions_();
+    const wantedValue = String(sel.value || restoredRequestLeaveType || 'PTO').trim() || 'PTO';
+    const options = [{ value: 'PTO', label: 'PTO' }].concat(
+      extraOptions.map(opt => {
+        const type = String((opt && opt.type) || '').trim();
+        return { value: type, label: type };
+      })
+    );
+    sel.innerHTML = '';
+    options.forEach(opt => {
+      const node = document.createElement('option');
+      node.value = String(opt.value || '');
+      node.textContent = String(opt.label || opt.value || '');
+      sel.appendChild(node);
+    });
+    const validSelection = options.some(opt => String(opt.value || '') === wantedValue);
+    sel.value = validSelection ? wantedValue : 'PTO';
+    restoredRequestLeaveType = String(sel.value || 'PTO') || 'PTO';
+    wrap.style.display = extraOptions.length ? 'inline-flex' : 'none';
+  }
+
+  function rebuildAdjusterCommandPalette_(){
+    if (!adjusterCommandPaletteEnabled_()) return;
+    const cmds = [
+      { id:'adj.go.calendar', title:'Go to Calendar & Requests', group:'Navigation', shortcut:'g c', run:()=>setTab('calendar') },
+      { id:'adj.go.history', title:'Go to My PTO & Cancellations', group:'Navigation', shortcut:'g h', run:()=>setTab('history') },
+      { id:'adj.mode.request', title:'Switch to Request Mode', group:'Actions', run:()=>setSelectionMode('request') },
+      { id:'adj.mode.cancel', title:'Switch to Cancel Mode', group:'Actions', run:()=>setSelectionMode('cancel') },
+      { id:'adj.action.submit', title:'Submit Selected Requests', group:'Actions', run:()=>processRequestAction() },
+      { id:'adj.action.cancelSelected', title:'Cancel Selected Requests', group:'Actions', run:()=>processCancelAction() },
+      { id:'adj.action.cancelHistorySelected', title:'Cancel Selected History Requests', group:'Actions', run:()=>{ setTab('history'); cancelHistorySelected(); } }
+    ];
+    if (hasHolidayBidPageAccess_()) {
+      cmds.push({ id:'adj.go.holidaybid', title:'Go to Holiday Bid', group:'Navigation', shortcut:'g b', run:()=>setTab('holidaybid') });
+    }
+    AppCommandPalette.registerCommands(cmds);
+  }
+
+  function setupAdjusterCommandPalette_(){
+    if (!adjusterCommandPaletteEnabled_()) return;
+    AppCommandPalette.init({
+      role: 'adjuster',
+      enabled: true,
+      goMap: { c:'adj.go.calendar', h:'adj.go.history', b:'adj.go.holidaybid' },
+      onUnhandledShortcut: function(key){
+        if (activeTab !== 'calendar') return false;
+        if (key === 'j') { changeMonth(1); return true; }
+        if (key === 'k') { changeMonth(-1); return true; }
+        return false;
+      }
+    });
+    rebuildAdjusterCommandPalette_();
+  }
+
+  function startAdjusterBackgroundRevalidate_(){
+    if (__adjusterBgTimer) clearInterval(__adjusterBgTimer);
+    if (adjusterIsEmbeddedPortal_()) return;
+    __adjusterBgTimer = setInterval(() => {
+      if (document.hidden || busyDepth > 0 || actionInFlight || __adjusterLoadInFlight) return;
+      google.script.run
+        .withSuccessHandler((res) => {
+          const payload = (res && typeof res === 'object') ? res : {};
+          if (payload.maintenance) {
+            window.location.reload();
+            return;
+          }
+          const meta = (payload.meta && typeof payload.meta === 'object') ? payload.meta : {};
+          const prevVersion = String(CURRENT_DATA_VERSION || '');
+          const nextVersion = String(meta.dataVersion || '');
+          if (typeof logUiEvent === 'function' && nextVersion && nextVersion !== prevVersion) {
+            logUiEvent('ui_background_revalidate', { role: 'adjuster', previousDataVersion: prevVersion, dataVersion: nextVersion });
+          }
+          updateAdjusterMetaFromPayload_(payload);
+          if (nextVersion && prevVersion && nextVersion !== prevVersion) {
+            if (busyDepth > 0 || actionInFlight || __adjusterLoadInFlight) {
+              __adjusterLoadPending = true;
+              return;
+            }
+            loadData(true);
+          }
+        })
+        .withFailureHandler(() => {})
+        .ptoGetClientHeartbeat('adjuster');
+    }, 120000);
+  }
+
+  function setBusy(on, message, lockClose) {
+    const overlay = document.getElementById('busyOverlay');
+    const text = document.getElementById('busyText');
+    const defaultMsg = 'Loading adjuster data...';
+    if (!overlay) return;
+    if (on) {
+      busyDepth += 1;
+      if (lockClose) busyLockClose = true;
+      if (text) text.textContent = String(message || defaultMsg);
+      overlay.style.display = 'flex';
+    } else {
+      busyDepth = Math.max(0, busyDepth - 1);
+      if (busyDepth === 0) {
+        overlay.style.display = 'none';
+        busyLockClose = false;
+        if (text) text.textContent = defaultMsg;
+        if (__adjusterLoadPending && !actionInFlight && !__adjusterLoadInFlight) {
+          __adjusterLoadPending = false;
+          setTimeout(() => loadData(true), 0);
+        }
+      }
+    }
+    document.body.setAttribute('aria-busy', busyDepth > 0 ? 'true' : 'false');
+  }
+
+  function notifyPortalHost_(state, detail) {
+    try {
+      if (!window.parent || window.parent === window || typeof window.parent.postMessage !== 'function') return;
+      window.parent.postMessage({
+        source: 'root-pto-portal',
+        portal: 'adjuster',
+        state: String(state || '').trim(),
+        detail: (detail && typeof detail === 'object') ? detail : {}
+      }, '*');
+    } catch (_) {}
+  }
+
+  function handlePortalHostCommand_(event) {
+    const payload = event && event.data && typeof event.data === 'object' ? event.data : null;
+    if (!payload || String(payload.source || '') !== 'root-pto-host') return;
+    const portal = String(payload.portal || '').trim().toLowerCase();
+    const action = String(payload.action || '').trim().toLowerCase();
+    if (portal !== 'adjuster' || action !== 'reload_data') return;
+    if (__adjusterLoadInFlight || actionInFlight || busyDepth > 0) {
+      __adjusterLoadPending = true;
+      return;
+    }
+    loadData(true);
+  }
+
+  window.addEventListener('beforeunload', (e) => {
+    if (!busyLockClose) return;
+    const msg = 'Currently working, please do not close or work may be lost.';
+    e.preventDefault();
+    e.returnValue = msg;
+    return msg;
+  });
+
+  function escapeHtml_(value) {
+    const entityMap = { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' };
+    return String(value == null ? '' : value).replace(/[&<>"']/g, ch => entityMap[ch]);
+  }
+
+  function normalizeAdjusterPersonKey_(value) {
+    return String(value || '')
+      .toLowerCase()
+      .normalize('NFKC')
+      .replace(/[^a-z0-9]+/g, '')
+      .trim();
+  }
+
+  function asArray(value) {
+    if (Array.isArray(value)) return value;
+    if (value && typeof value === 'object') return Object.values(value);
+    return [];
+  }
+
+  function formatHalfStep_(value) {
+    const n = Number(value || 0);
+    if (!Number.isFinite(n)) return '0';
+    const rounded = Math.round(n * 2) / 2;
+    return Math.abs(rounded - Math.round(rounded)) < 0.0001 ? String(Math.round(rounded)) : rounded.toFixed(1);
+  }
+
+  function isPartialDayType_(typeText) {
+    return /half|partial|0\.5/i.test(String(typeText || ''));
+  }
+
+  function parseHalfDaySide_(typeText) {
+    const text = String(typeText || '').toLowerCase();
+    const hasAm = /\bam\b|\bmorning\b/.test(text);
+    const hasPm = /\bpm\b|\bafternoon\b/.test(text);
+    if (hasAm && !hasPm) return 'AM';
+    if (hasPm && !hasAm) return 'PM';
+    return '';
+  }
+
+  function inferRemainingHalfDaySide_(rows) {
+    let am = 0;
+    let pm = 0;
+    (rows || []).forEach(r => {
+      if (!isPartialDayType_(r && r.type)) return;
+      const side = parseHalfDaySide_(r && r.type);
+      if (side === 'AM') am += 0.5;
+      if (side === 'PM') pm += 0.5;
+    });
+    if (am > pm) return 'PM';
+    if (pm > am) return 'AM';
+    return '';
+  }
+
+  function inferRemainingHalfDaySideFromState_(state) {
+    const s = state || { AM: 0, PM: 0 };
+    const am = Number(s.AM || 0);
+    const pm = Number(s.PM || 0);
+    if (am > pm) return 'PM';
+    if (pm > am) return 'AM';
+    return '';
+  }
+
+  window.onload = function() {
+    restoreAdjusterWorkspaceState_();
+    setupAdjusterCommandPalette_();
+    startAdjusterBackgroundRevalidate_();
+    window.addEventListener('message', handlePortalHostCommand_);
+    const ok = document.getElementById('noticeOk');
+    const cancel = document.getElementById('noticeCancel');
+    const overlay = document.getElementById('noticeOverlay');
+    if (ok) ok.onclick = closeNotice;
+    if (cancel) cancel.onclick = () => closeNotice(false);
+    if (overlay) {
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) closeNotice(noticeIsConfirm ? false : true);
+      });
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && noticeResolver) closeNotice(noticeIsConfirm ? false : true);
+    });
+    const durationSel = document.getElementById('requestDuration');
+    if (durationSel) durationSel.onchange = updateRequestDurationUi_;
+    const leaveTypeSel = document.getElementById('requestLeaveType');
+    if (leaveTypeSel) leaveTypeSel.onchange = updateBtn;
+    const sideSel = document.getElementById('requestHalfSide');
+    if (sideSel) sideSel.onchange = updateBtn;
+
+    document.addEventListener('click', (e) => {
+      const actionEl = e.target.closest('[data-action]');
+      if (!actionEl) return;
+      const action = String(actionEl.getAttribute('data-action') || '').trim();
+      if (!action) return;
+      if (action === 'set-tab') {
+        const tab = String(actionEl.getAttribute('data-tab') || '').trim();
+        if (tab) setTab(tab);
+        return;
+      }
+      if (action === 'change-month') {
+        const offset = Number(actionEl.getAttribute('data-offset') || 0);
+        if (Number.isFinite(offset) && offset) changeMonth(offset);
+        return;
+      }
+      if (action === 'set-mode') {
+        const mode = String(actionEl.getAttribute('data-mode') || '').trim();
+        if (mode) setSelectionMode(mode);
+        return;
+      }
+      if (action === 'submit-request') { processRequestAction(); return; }
+      if (action === 'cancel-selected') { processCancelAction(); return; }
+      if (action === 'history-select-all') { selectAllHistoryCancellable(); return; }
+      if (action === 'history-clear') { clearHistorySelection(); return; }
+      if (action === 'history-cancel-selected') { cancelHistorySelected(); return; }
+      if (action === 'history-cancel-single') {
+        const date = String(actionEl.getAttribute('data-date') || '').trim();
+        if (date) cancelSingle(date);
+        return;
+      }
+      if (action === 'holidaybid-add-row') { addHolidayBidRow(); return; }
+      if (action === 'holidaybid-submit') { submitHolidayBidFromForm(); return; }
+      if (action === 'holidaybid-edit-existing') {
+        startHolidayBidEdit_(String(actionEl.getAttribute('data-entry-key') || '').trim());
+        return;
+      }
+      if (action === 'holidaybid-cancel-edit') {
+        cancelHolidayBidEdit_();
+        return;
+      }
+      if (action === 'holidaybid-save-edit') {
+        saveHolidayBidEdit_(String(actionEl.getAttribute('data-entry-key') || '').trim());
+        return;
+      }
+      if (action === 'holidaybid-delete-existing') {
+        deleteHolidayBidRequest_(String(actionEl.getAttribute('data-entry-key') || '').trim());
+        return;
+      }
+      if (action === 'holidaybid-remove-row') {
+        const rowId = String(actionEl.getAttribute('data-row-id') || '').trim();
+        if (rowId) removeHolidayBidRow(rowId);
+      }
+    });
+
+    document.addEventListener('change', (e) => {
+      const historyBox = e.target.closest('input[data-action="history-toggle"]');
+      if (historyBox) {
+        toggleHistorySelection(historyBox.getAttribute('data-hcancel') || '', !!historyBox.checked);
+        saveAdjusterWorkspaceState_();
+        return;
+      }
+      const hbEditField = e.target && e.target.closest ? e.target.closest('[data-hb-edit-field]') : null;
+      if (hbEditField) {
+        const field = String(hbEditField.getAttribute('data-hb-edit-field') || '').trim();
+        const entryKey = String(hbEditField.getAttribute('data-entry-key') || '').trim();
+        if (field === 'period' && entryKey) {
+          updateHolidayBidEditPeriod_(entryKey, hbEditField.value);
+        }
+        return;
+      }
+      const t = e.target;
+      if (!t) return;
+      if (t.id === 'requestDuration' || t.id === 'requestHalfSide' || t.id === 'requestLeaveType') {
+        if (t.id === 'requestLeaveType') updateBtn();
+        saveAdjusterWorkspaceState_();
+      }
+    });
+
+    updateRequestDurationUi_();
+    loadData();
+  };
+
+  function updateRequestDurationUi_() {
+    const duration = String((document.getElementById('requestDuration') || {}).value || 'full');
+    const wrap = document.getElementById('requestHalfSideWrap');
+    if (wrap) wrap.style.display = duration === 'half' ? 'inline-flex' : 'none';
+    updateBtn();
+    saveAdjusterWorkspaceState_();
+  }
+
+  function showNotice(message) {
+    return new Promise(resolve => {
+      const overlay = document.getElementById('noticeOverlay');
+      const body = document.getElementById('noticeBody');
+      const ok = document.getElementById('noticeOk');
+      const cancel = document.getElementById('noticeCancel');
+      if (!overlay || !body || !ok || !cancel) { resolve(); return; }
+      body.textContent = String(message || '').trim();
+      noticeIsConfirm = false;
+      cancel.style.display = 'none';
+      ok.textContent = 'OK';
+      overlay.style.display = 'flex';
+      noticeResolver = resolve;
+      ok.focus();
+    });
+  }
+
+  function showConfirm(message) {
+    return new Promise(resolve => {
+      const overlay = document.getElementById('noticeOverlay');
+      const body = document.getElementById('noticeBody');
+      const ok = document.getElementById('noticeOk');
+      const cancel = document.getElementById('noticeCancel');
+      if (!overlay || !body || !ok || !cancel) { resolve(false); return; }
+      body.textContent = String(message || '').trim();
+      noticeIsConfirm = true;
+      cancel.style.display = 'inline-block';
+      ok.textContent = 'Confirm';
+      overlay.style.display = 'flex';
+      noticeResolver = resolve;
+      ok.focus();
+    });
+  }
+
+  function closeNotice(result = true) {
+    const overlay = document.getElementById('noticeOverlay');
+    if (overlay) overlay.style.display = 'none';
+    const fn = noticeResolver;
+    noticeResolver = null;
+    noticeIsConfirm = false;
+    if (typeof fn === 'function') fn(result);
+  }
+
+  function loadData() {
+    if (__adjusterLoadInFlight) {
+      __adjusterLoadPending = true;
+      return;
+    }
+    if (__adjusterRetryTimer) {
+      clearTimeout(__adjusterRetryTimer);
+      __adjusterRetryTimer = null;
+    }
+    const requestId = ++__adjusterLoadSeq;
+    __adjusterLoadInFlight = true;
+    notifyPortalHost_('loading');
+    setBusy(true, 'Loading adjuster data...');
+    if (bootWatchdog) clearTimeout(bootWatchdog);
+    bootWatchdog = setTimeout(() => {
+      const busyText = document.getElementById('busyText');
+      if (busyText) busyText.textContent = 'Loading is taking longer than usual. Still working...';
+    }, LOAD_SLOW_MS);
+    google.script.run
+      .withSuccessHandler((res) => {
+        if (requestId !== __adjusterLoadSeq) return;
+        __adjusterLoadInFlight = false;
+        __adjusterRetryCount = 0;
+        init(res);
+        if (__adjusterLoadPending && !actionInFlight && busyDepth === 0) {
+          __adjusterLoadPending = false;
+          loadData(true);
+        }
+      })
+      .withFailureHandler((err) => {
+        if (requestId !== __adjusterLoadSeq) return;
+        __adjusterLoadInFlight = false;
+        if (scheduleAdjusterLoadRetry_(err)) return;
+        showError(err);
+        if (__adjusterLoadPending && !actionInFlight && busyDepth === 0) {
+          __adjusterLoadPending = false;
+          loadData(true);
+        }
+      })
+      .getAdjusterAppData();
+  }
+
+  function showError(err) {
+    __adjusterLoadInFlight = false;
+    setBusy(false);
+    if (bootWatchdog) {
+      clearTimeout(bootWatchdog);
+      bootWatchdog = null;
+    }
+    const el = document.getElementById('errorDisplay');
+    el.style.display = 'block';
+    const message = String(err && err.message ? err.message : err || '').trim();
+    notifyPortalHost_('error', { message: message });
+    const isAccessMessage =
+      message === 'Marked inactive. See your manager for access.' ||
+      message === 'No access. See your manager if needed.';
+    el.textContent = isAccessMessage ? message : ('Error: ' + message);
+    const first = document.querySelector('#loading div:first-child');
+    if (first) first.style.display = 'none';
+    finishActionState();
+  }
+
+  function beginActionState() {
+    actionInFlight = true;
+    updateBtn();
+    setBusy(true, 'Currently working, please do not close or work may be lost.', true);
+    if (actionWatchdog) clearTimeout(actionWatchdog);
+    actionWatchdog = setTimeout(() => {
+      const busyText = document.getElementById('busyText');
+      if (busyText) busyText.textContent = 'Still processing your request. Please keep this page open.';
+    }, ACTION_TIMEOUT_MS);
+  }
+
+  function finishActionState() {
+    actionInFlight = false;
+    setBusy(false);
+    if (actionWatchdog) {
+      clearTimeout(actionWatchdog);
+      actionWatchdog = null;
+    }
+    updateBtn();
+  }
+
+  function isFutureOrToday(dateObj) {
+    const d = new Date(dateObj);
+    d.setHours(0, 0, 0, 0);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return d >= today;
+  }
+
+  function isBusinessDayForLeadTime(dateObj) {
+    const d = new Date(dateObj);
+    d.setHours(0, 0, 0, 0);
+    const day = d.getDay();
+    if (day === 0 || day === 6) return false;
+    if (APP_INDEX && APP_INDEX.holidaySet && APP_INDEX.holidaySet.has(d.toDateString())) return false;
+    return true;
+  }
+
+  function businessHoursUntilDateStart(dateObj) {
+    const start = new Date();
+    const end = new Date(dateObj);
+    end.setHours(0, 0, 0, 0);
+    if (isNaN(end) || end <= start) return 0;
+    let totalMs = 0;
+    let cursor = new Date(start);
+    while (cursor < end) {
+      const dayStart = new Date(cursor);
+      dayStart.setHours(0, 0, 0, 0);
+      const nextDay = new Date(dayStart);
+      nextDay.setDate(nextDay.getDate() + 1);
+      const segEnd = nextDay < end ? nextDay : end;
+      if (isBusinessDayForLeadTime(dayStart)) {
+        totalMs += Math.max(0, segEnd.getTime() - cursor.getTime());
+      }
+      cursor = new Date(segEnd);
+    }
+    return totalMs / 3600000;
+  }
+
+  function meetsMinimumDaysBefore(dateObj) {
+    const minDays = Math.max(0, Number((DATA && DATA.config && DATA.config.minimumDaysBefore) || 1));
+    if (minDays <= 0) return true;
+    return businessHoursUntilDateStart(dateObj) >= (minDays * 24);
+  }
+
+  function getNoRequestsAfterIso_() {
+    return String((DATA && DATA.config && DATA.config.noRequestsAfterIso) || '').trim();
+  }
+
+  function isDateRequestOpen_(dateObj) {
+    const dateStr = dateObj && typeof dateObj.toDateString === 'function' ? dateObj.toDateString() : '';
+    if (dateStr && APP_INDEX && APP_INDEX.holidayBidOpenSet && APP_INDEX.holidayBidOpenSet.has(dateStr)) {
+      return true;
+    }
+    const cutoffIso = getNoRequestsAfterIso_();
+    if (!cutoffIso) return true;
+    const iso = toIsoDate(dateObj);
+    if (!iso) return true;
+    return iso <= cutoffIso;
+  }
+
+  function buildAppIndex() {
+    const currentYear = new Date().getFullYear();
+    const idx = {
+      holidaySet: new Set((DATA.holidays || []).map(h => String(h || ''))),
+      holidayBidSet: new Set((DATA.holidayBidDates || []).map(h => String(h || ''))),
+      holidayBidOpenSet: new Set((DATA.holidayBidOpenDates || []).map(h => String(h || ''))),
+      holidayBidNotYetOpenSet: new Set((DATA.holidayBidNotYetOpenDates || []).map(h => String(h || ''))),
+      holidayBidCompletePendingSet: new Set((DATA.holidayBidCompletePendingDates || []).map(h => String(h || ''))),
+      holidayBidBlockedSet: new Set((DATA.holidayBidBlockedDates || []).map(h => String(h || ''))),
+      companyHolidaySet: new Set((DATA.companyHolidays || []).map(h => String(h || ''))),
+      myApprovedCount: 0,
+      myRequests: [],
+      myByDateNonCancelled: Object.create(null),
+      heldCountByBucketDate: Object.create(null),
+      heldHalfDayStateByBucketDate: Object.create(null),
+      heldPtoRowsByBucketDate: Object.create(null),
+      waitlistedCountByBucketDate: Object.create(null),
+      capacityByBucket: Object.create(null)
+    };
+
+    const hasBucketDaySummary = Array.isArray(DATA.bucketDaySummary) && DATA.bucketDaySummary.length > 0;
+    (DATA.bucketDaySummary || []).forEach(row => {
+      if (!row) return;
+      const bucket = String(row.bucket || DATA.currentUser.bucket || '').trim();
+      const dateStr = String(row.date || '').trim();
+      if (!bucket || !dateStr) return;
+      const key = `${bucket}|${dateStr}`;
+      idx.heldCountByBucketDate[key] = Number(row.heldCount || 0);
+      idx.waitlistedCountByBucketDate[key] = Number(row.waitlistedCount || 0);
+      idx.heldHalfDayStateByBucketDate[key] = {
+        AM: Number(row.halfDayAmHeld || 0),
+        PM: Number(row.halfDayPmHeld || 0)
+      };
+    });
+
+    const currentUserKey = normalizeAdjusterPersonKey_((DATA && DATA.currentUser && DATA.currentUser.name) || '');
+    (DATA.requests || []).forEach(r => {
+      if (!r) return;
+      if (!r.__dateObj) {
+        const d = new Date(r.date);
+        r.__dateObj = isNaN(d) ? null : d;
+      }
+      const dateStr = r.__dateObj ? r.__dateObj.toDateString() : String(r.date || '');
+      r.__ts = r.__dateObj ? r.__dateObj.getTime() : NaN;
+      r.__dateStr = dateStr;
+      if (normalizeAdjusterPersonKey_(r.adjuster) === currentUserKey) {
+        idx.myRequests.push(r);
+        if (
+          r.status === 'Approved' &&
+          r.__dateObj &&
+          !isNaN(r.__dateObj) &&
+          r.__dateObj.getFullYear() === currentYear &&
+          countsAgainstPtoUsedClient_(r)
+        ) {
+          idx.myApprovedCount += adjusterRequestWeightClient_(r.type);
+        }
+        if (r.status !== 'Cancelled' && !idx.myByDateNonCancelled[dateStr]) idx.myByDateNonCancelled[dateStr] = r;
+      }
+      if (!hasBucketDaySummary && (r.status === 'Approved' || r.status === 'Pending') && rowCountsAgainstAvailabilityClient_(r)) {
+        const k = `${String(r.bucket || '')}|${dateStr}`;
+        idx.heldCountByBucketDate[k] = Number(idx.heldCountByBucketDate[k] || 0) + adjusterRequestWeightClient_(r.type);
+        if (!idx.heldPtoRowsByBucketDate[k]) idx.heldPtoRowsByBucketDate[k] = [];
+        idx.heldPtoRowsByBucketDate[k].push(r);
+      }
+      if (!hasBucketDaySummary && isDisplayWaitlistedRowClient_(r) && rowCountsAgainstAvailabilityClient_(r)) {
+        const wk = `${String(r.bucket || '')}|${dateStr}`;
+        idx.waitlistedCountByBucketDate[wk] = Number(idx.waitlistedCountByBucketDate[wk] || 0) + 1;
+      }
+    });
+
+    (DATA.capacityRules || []).forEach(rule => {
+      const bucket = String(rule[0] || '');
+      if (!bucket) return;
+      if (!idx.capacityByBucket[bucket]) idx.capacityByBucket[bucket] = { defaultVal: 0, weekday: Object.create(null), date: Object.create(null) };
+      const rec = idx.capacityByBucket[bucket];
+      const dateCell = rule[2];
+      const override = Number(rule[3]);
+      const weekday = String(rule[4] || '');
+      if (dateCell === '' && weekday === '' && !isNaN(Number(rule[1]))) rec.defaultVal = Number(rule[1]);
+      if (weekday) rec.weekday[weekday] = override;
+      if (dateCell instanceof Date && !isNaN(dateCell)) rec.date[dateCell.toDateString()] = override;
+    });
+
+    APP_INDEX = idx;
+  }
+
+  function isPtoUsageType(rawType) {
+    const norm = String(rawType || '').toLowerCase();
+    if (norm.includes('call')) return false;
+    if (norm.includes('protected')) return false;
+    if (norm.includes('leave') || norm.includes('fmla') || norm.includes('ada')) return false;
+    return true;
+  }
+
+  function rowCountsAgainstAvailabilityClient_(row) {
+    if (row && typeof row === 'object' && typeof row.countsAgainstAvailability === 'boolean') {
+      return row.countsAgainstAvailability;
+    }
+    return isPtoUsageType(row && row.type);
+  }
+
+  function availabilityNormalizeTokenClient_(value) {
+    return String(value || '')
+      .toLowerCase()
+      .normalize('NFKC')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function availabilityCompactTokenClient_(value) {
+    return availabilityNormalizeTokenClient_(value).replace(/\s+/g, '');
+  }
+
+  function availabilityNormalizeScopeClient_(value) {
+    const compact = availabilityCompactTokenClient_(value);
+    if (!compact || compact === 'all' || compact === 'global' || compact === 'default') return 'ALL';
+    if (compact === 'bucket' || compact === 'buckets' || compact === 'team' || compact === 'bucketteam') return 'BUCKET';
+    if (compact === 'department' || compact === 'departments' || compact === 'dept') return 'DEPARTMENT';
+    return 'ALL';
+  }
+
+  function splitTypeSubtypeClient_(rawType) {
+    const text = String(rawType || '').trim();
+    if (!text) return { type: '', subtype: '' };
+    const parts = text.split(/\s+-\s+/);
+    if (parts.length < 2) return { type: text, subtype: '' };
+    return {
+      type: String(parts.shift() || '').trim(),
+      subtype: String(parts.join(' - ') || '').trim()
+    };
+  }
+
+  let __availabilityCompiledRulesClient = null;
+  function availabilityCompileRulesClient_() {
+    if (Array.isArray(__availabilityCompiledRulesClient)) return __availabilityCompiledRulesClient;
+    const rules = Array.isArray(DATA && DATA.availabilityCountingRules && DATA.availabilityCountingRules.rules)
+      ? DATA.availabilityCountingRules.rules
+      : [];
+    __availabilityCompiledRulesClient = rules.map((row, idx) => {
+      const split = splitTypeSubtypeClient_(row.type || '');
+      const type = String(split.type || '').trim();
+      const subtype = String(row.subtype || split.subtype || '').trim();
+      const typeToken = availabilityNormalizeTokenClient_(type);
+      const subtypeToken = availabilityNormalizeTokenClient_(subtype);
+      const typeAny = !typeToken || typeToken === '*' || typeToken === 'any' || typeToken === 'all';
+      const subtypeAny = !subtypeToken || subtypeToken === '*' || subtypeToken === 'any' || subtypeToken === 'all';
+      return {
+        scope: availabilityNormalizeScopeClient_(row.scope),
+        scopeValueNorm: availabilityNormalizeTokenClient_(row.scopeValue || ''),
+        typeNorm: typeAny ? '' : typeToken,
+        typeCompact: typeAny ? '' : availabilityCompactTokenClient_(type),
+        subtypeNorm: subtypeAny ? '' : subtypeToken,
+        subtypeCompact: subtypeAny ? '' : availabilityCompactTokenClient_(subtype),
+        typeAny: typeAny,
+        subtypeAny: subtypeAny,
+        scopeRank: availabilityNormalizeScopeClient_(row.scope) === 'BUCKET'
+          ? 3
+          : (availabilityNormalizeScopeClient_(row.scope) === 'DEPARTMENT' ? 2 : 1),
+        specificity: (typeAny ? 0 : 2) + (subtypeAny ? 0 : 1),
+        rowIndex: Number(row.rowIndex || (idx + 2)),
+        countAgainstPto: row.countAgainstPto !== false
+      };
+    });
+    return __availabilityCompiledRulesClient;
+  }
+
+  function rowCountsAgainstPtoByRuleClient_(row) {
+    const rules = availabilityCompileRulesClient_();
+    if (!rules.length) return null;
+    const rec = (row && typeof row === 'object') ? row : {};
+    const split = splitTypeSubtypeClient_(rec.type || rec.rawType || '');
+    const typeNorm = availabilityNormalizeTokenClient_(split.type);
+    const typeCompact = availabilityCompactTokenClient_(split.type);
+    const subtypeNorm = availabilityNormalizeTokenClient_(split.subtype);
+    const subtypeCompact = availabilityCompactTokenClient_(split.subtype);
+    const bucketNorm = availabilityNormalizeTokenClient_(rec.bucket || '');
+    const departmentNorm = availabilityNormalizeTokenClient_(rec.department || '');
+    let best = null;
+    rules.forEach(rule => {
+      if (!rule) return;
+      if (rule.scope === 'BUCKET' && (!bucketNorm || bucketNorm !== rule.scopeValueNorm)) return;
+      if (rule.scope === 'DEPARTMENT' && (!departmentNorm || departmentNorm !== rule.scopeValueNorm)) return;
+      if (!rule.typeAny) {
+        const typeMatches = rule.typeNorm === typeNorm || (rule.typeCompact && rule.typeCompact === typeCompact);
+        if (!typeMatches) return;
+      }
+      if (!rule.subtypeAny) {
+        const subtypeMatches = rule.subtypeNorm === subtypeNorm || (rule.subtypeCompact && rule.subtypeCompact === subtypeCompact);
+        if (!subtypeMatches) return;
+      }
+      if (!best) {
+        best = rule;
+        return;
+      }
+      if (rule.scopeRank > best.scopeRank) {
+        best = rule;
+        return;
+      }
+      if (rule.scopeRank < best.scopeRank) return;
+      if (rule.specificity > best.specificity) {
+        best = rule;
+        return;
+      }
+      if (rule.specificity < best.specificity) return;
+      if (rule.rowIndex >= best.rowIndex) best = rule;
+    });
+    if (!best) return null;
+    return !!best.countAgainstPto;
+  }
+
+  function occurrenceNormClient_(value) {
+    return String(value || '')
+      .toLowerCase()
+      .normalize('NFKC')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function occurrenceCompactClient_(value) {
+    return occurrenceNormClient_(value).replace(/\s+/g, '');
+  }
+
+  function countsAgainstPtoUsedClient_(requestOrType) {
+    if (requestOrType && typeof requestOrType === 'object') {
+      if (typeof requestOrType.countsAgainstPto === 'boolean') return requestOrType.countsAgainstPto;
+      const byRule = rowCountsAgainstPtoByRuleClient_(requestOrType);
+      if (typeof byRule === 'boolean') return byRule;
+      return isPtoUsageType(requestOrType.type);
+    }
+    return isPtoUsageType(requestOrType);
+  }
+
+  function adjusterRequestWeightClient_(rawType) {
+    return isPartialDayType_(rawType) ? 0.5 : 1;
+  }
+
+  function isWaitlistedStatusClient_(status) {
+    return /waitlist/i.test(String(status || '').trim());
+  }
+
+  function isDisplayWaitlistedRowClient_(row) {
+    if (!row || !isWaitlistedStatusClient_(row.status)) return false;
+    const d = row.__dateObj || new Date(row.date);
+    return isFutureOrToday(d);
+  }
+
+  function isPendingHolidayBidRowClient_(row) {
+    if (!row) return false;
+    if (String(row.status || '').trim() !== 'Pending') return false;
+    return /^Holiday Bid\b/i.test(String(row.type || '').trim());
+  }
+
+  function getAdjusterRequestStatusLabel_(row) {
+    const status = String((row && row.status) || '').trim();
+    if (!status) return '';
+    if (isPendingHolidayBidRowClient_(row)) return 'Holiday Bid - Pending';
+    if (status === 'Pending') return 'Pending';
+    return status;
+  }
+
+  function getBusinessDatesInViewMonth_() {
+    const year = viewDate.getFullYear();
+    const month = viewDate.getMonth();
+    const lastDay = new Date(year, month + 1, 0);
+    const out = [];
+    for (let d = 1; d <= lastDay.getDate(); d++) {
+      const dateObj = new Date(year, month, d);
+      if (dateObj.getDay() === 0 || dateObj.getDay() === 6) continue;
+      out.push(dateObj);
+    }
+    return out;
+  }
+
+  function getRequestWindowBannerState_() {
+    const days = getBusinessDatesInViewMonth_();
+    const cutoffIso = getNoRequestsAfterIso_();
+    const toDayStr = d => d.toDateString();
+    const toIso = d => toIsoDate(d);
+    const has = (setObj, d) => !!(setObj && setObj.has(toDayStr(d)));
+    const hasCompletePending = days.some(d => has(APP_INDEX && APP_INDEX.holidayBidCompletePendingSet, d));
+    const hasNotYetOpen = days.some(d => has(APP_INDEX && APP_INDEX.holidayBidNotYetOpenSet, d));
+    const hasHolidayBidOpen = days.some(d => has(APP_INDEX && APP_INDEX.holidayBidOpenSet, d));
+    const hasBlocked = days.some(d => has(APP_INDEX && APP_INDEX.holidayBidBlockedSet, d));
+    const hasBeyondCutoff = cutoffIso ? days.some(d => toIso(d) > cutoffIso) : false;
+    const allBeyondCutoff = cutoffIso ? days.length > 0 && days.every(d => toIso(d) > cutoffIso) : false;
+
+    if (hasCompletePending) {
+      return {
+        klass: 'warn',
+        text: 'Holiday Bid Complete - Pending Final Approvals. These dates are temporarily locked.'
+      };
+    }
+    if (hasNotYetOpen || hasBlocked) {
+      return {
+        klass: 'warn',
+        text: 'Holiday Bid - Not Yet Open. Requests for those bid dates are not available yet.'
+      };
+    }
+    if (hasHolidayBidOpen) {
+      return {
+        klass: 'info',
+        text: 'Holiday Bid Open. Select highlighted bid dates to submit through Holiday Bid.'
+      };
+    }
+    if (allBeyondCutoff) {
+      return {
+        klass: 'warn',
+        text: `Dates Not Yet Open. Requests are currently limited through ${cutoffIso}.`
+      };
+    }
+    if (hasBeyondCutoff) {
+      return {
+        klass: 'muted',
+        text: `Requests are open in this month through ${cutoffIso}. Later dates remain locked.`
+      };
+    }
+    return {
+      klass: 'success',
+      text: 'Requests are open for this month based on current request window rules.'
+    };
+  }
+
+  function renderRequestWindowBanner_() {
+    const el = document.getElementById('requestWindowBanner');
+    if (!el) return;
+    const state = getRequestWindowBannerState_();
+    el.className = `ent-state-banner request-window-banner ${state.klass}`;
+    el.textContent = String(state.text || '');
+  }
+
+  function renderCalendarLegend_() {
+    const host = document.getElementById('calendarLegend');
+    if (!host) return;
+    host.innerHTML = `
+      <span class="legend-chip approved"><span class="dot"></span>Approved</span>
+      <span class="legend-chip pending"><span class="dot"></span>Pending</span>
+      <span class="legend-chip denied"><span class="dot"></span>Denied</span>
+      <span class="legend-chip full"><span class="dot"></span>Full</span>
+      <span class="legend-chip waitlisted"><span class="dot"></span>Waitlisted</span>
+      <span class="legend-chip past"><span class="dot"></span>Past</span>
+    `;
+  }
+
+  function renderSelectionRail_() {
+    const host = document.getElementById('selectionRail');
+    if (!host) return;
+    const mode = selectionMode === 'cancel' ? 'Cancel' : 'Request';
+    const leaveType = getSelectedRequestLeaveType_();
+    const duration = String((document.getElementById('requestDuration') || {}).value || 'full');
+    const side = String((document.getElementById('requestHalfSide') || {}).value || '').trim().toUpperCase();
+    const selected = Array.from(selection)
+      .map(ds => new Date(ds))
+      .filter(d => !isNaN(d))
+      .sort((a, b) => a - b)
+      .map(d => d.toDateString());
+    const listHtml = selected.length
+      ? `<ul>${selected.map(d => `<li>${escapeHtml_(d)}</li>`).join('')}</ul>`
+      : '<div class="hint">No dates selected yet.</div>';
+    const sideLabel = duration === 'half' ? (side || 'Not set') : 'N/A';
+    const modeHint = selectionMode === 'cancel'
+      ? 'Cancel mode only works on your approved, pending, or waitlisted future dates.'
+      : 'Request mode supports available dates and full dates (full dates submit as waitlist).';
+    host.innerHTML = `
+      <h4>Selection Review</h4>
+      <div class="meta">Mode: <strong>${escapeHtml_(mode)}</strong><br>Request Type: <strong>${escapeHtml_(leaveType)}</strong><br>Duration: <strong>${escapeHtml_(duration === 'half' ? 'Half Day' : 'Full Day')}</strong><br>Half-Day Side: <strong>${escapeHtml_(sideLabel)}</strong><br>Selected: <strong>${selected.length}</strong></div>
+      ${listHtml}
+      <div class="hint">${escapeHtml_(modeHint)}</div>
+    `;
+  }
+
+  function setTab(tab) {
+    if (tab === 'holidaybid' && !hasHolidayBidPageAccess_()) tab = 'calendar';
+    const prevTab = activeTab;
+    activeTab = tab;
+    if (tab === 'calendar' && prevTab !== 'calendar') {
+      viewDate = adjusterCurrentMonthStart_();
+    }
+    document.getElementById('view-calendar').style.display = tab === 'calendar' ? 'block' : 'none';
+    document.getElementById('view-history').style.display = tab === 'history' ? 'block' : 'none';
+    document.getElementById('view-holidaybid').style.display = tab === 'holidaybid' ? 'block' : 'none';
+    document.getElementById('tabCalendar').classList.toggle('active', tab === 'calendar');
+    document.getElementById('tabHistory').classList.toggle('active', tab === 'history');
+    document.getElementById('tabHolidayBid').classList.toggle('active', tab === 'holidaybid');
+
+    if (tab === 'history') renderHistory();
+    if (tab === 'holidaybid') renderHolidayBidView();
+    if (tab === 'calendar' && DATA && Object.keys(DATA).length) render();
+    saveAdjusterWorkspaceState_();
+    rebuildAdjusterCommandPalette_();
+  }
+
+  function scheduleAdjusterReload_() {
+    if (__adjusterPostWriteReloadTimer) clearTimeout(__adjusterPostWriteReloadTimer);
+    __adjusterPostWriteReloadTimer = setTimeout(() => {
+      __adjusterPostWriteReloadTimer = null;
+      if (!actionInFlight && busyDepth === 0 && !__adjusterLoadInFlight) {
+        loadData(true);
+      } else {
+        __adjusterLoadPending = true;
+      }
+    }, WRITE_RELOAD_DELAY_MS);
+  }
+
+  function applyLocalSubmitResult_(res, requestDates, leaveType, duration, halfDaySide) {
+    const payload = (res && typeof res === 'object') ? res : {};
+    updateAdjusterMetaFromPayload_(payload);
+    const rows = Array.isArray(payload.results) ? payload.results : [];
+    if (!rows.length || !DATA || !DATA.currentUser) return;
+    const bucket = String((DATA.currentUser && DATA.currentUser.bucket) || '').trim();
+    const department = String((DATA.currentUser && DATA.currentUser.department) || '').trim();
+    const requests = Array.isArray(DATA.requests) ? DATA.requests.slice() : [];
+    const summary = Array.isArray(DATA.bucketDaySummary) ? DATA.bucketDaySummary.slice() : [];
+    const summaryByKey = Object.create(null);
+    summary.forEach(item => {
+      if (!item) return;
+      const key = `${String(item.bucket || '').trim()}|${String(item.dateIso || '').trim()}`;
+      if (key) summaryByKey[key] = item;
+    });
+    const selectedDates = new Set((Array.isArray(requestDates) ? requestDates : []).map(v => new Date(v).toDateString()).filter(Boolean));
+    const typeText = duration === 'half'
+      ? `${String(leaveType || 'PTO').trim() || 'PTO'} - Half Day ${String(halfDaySide || '').trim().toUpperCase()}`
+      : (String(leaveType || 'PTO').trim() || 'PTO');
+
+    rows.forEach(result => {
+      const rawDate = String((result && result.date) || '').trim();
+      const dateObj = new Date(rawDate);
+      if (isNaN(dateObj)) return;
+      const dateStr = dateObj.toDateString();
+      const dateIso = toIsoDate(dateObj);
+      const status = String((result && result.status) || '').trim();
+      const type = String((result && result.type) || typeText).trim() || typeText;
+      const requestRow = {
+        date: dateStr,
+        dateIso: dateIso,
+        adjuster: String((DATA.currentUser && DATA.currentUser.name) || '').trim(),
+        bucket: bucket,
+        department: department,
+        type: type,
+        status: status,
+        countsAgainstAvailability: !/call|protected|leave|fmla|ada/i.test(type),
+        countsAgainstPto: false,
+        rawCell: ''
+      };
+      requestRow.countsAgainstPto = countsAgainstPtoUsedClient_(requestRow);
+      requests.push(requestRow);
+
+      const summaryKey = `${bucket}|${dateIso}`;
+      let record = summaryByKey[summaryKey];
+      if (!record) {
+        record = {
+          bucket: bucket,
+          dateIso: dateIso,
+          date: dateStr,
+          heldCount: 0,
+          waitlistedCount: 0,
+          halfDayAmHeld: 0,
+          halfDayPmHeld: 0
+        };
+        summaryByKey[summaryKey] = record;
+        summary.push(record);
+      }
+      if (requestRow.countsAgainstAvailability && (/^Approved$/i.test(status) || /^Pending$/i.test(status))) {
+        const weight = isPartialDayType_(type) ? 0.5 : 1;
+        record.heldCount = Number(record.heldCount || 0) + weight;
+        if (weight === 0.5) {
+          const upperSide = String(halfDaySide || '').trim().toUpperCase();
+          if (upperSide === 'AM') record.halfDayAmHeld = Number(record.halfDayAmHeld || 0) + 0.5;
+          if (upperSide === 'PM') record.halfDayPmHeld = Number(record.halfDayPmHeld || 0) + 0.5;
+        }
+      }
+      if (requestRow.countsAgainstAvailability && /^Waitlist/i.test(status)) {
+        record.waitlistedCount = Number(record.waitlistedCount || 0) + 1;
+      }
+      if (selectedDates.has(dateStr)) selectedDates.delete(dateStr);
+    });
+
+    DATA.requests = requests;
+    DATA.bucketDaySummary = summary.sort((a, b) => String(a.dateIso || '').localeCompare(String(b.dateIso || '')));
+    __availabilityCompiledRulesClient = null;
+    buildAppIndex();
+    updatePtoCounter();
+    render();
+    renderHistory();
+    saveAdjusterWorkspaceState_();
+    scheduleAdjusterReload_();
+  }
+
+  function applyLocalCancelResult_(res, requestDates) {
+    const payload = (res && typeof res === 'object') ? res : {};
+    updateAdjusterMetaFromPayload_(payload);
+    const cancelled = new Set((Array.isArray(requestDates) ? requestDates : []).map(v => new Date(v).toDateString()).filter(Boolean));
+    if (!cancelled.size || !Array.isArray(DATA.requests)) {
+      scheduleAdjusterReload_();
+      return;
+    }
+    DATA.requests = DATA.requests.map(row => {
+      if (!row) return row;
+      const dateStr = String(row.__dateStr || row.date || '').trim();
+      if (normalizeAdjusterPersonKey_(row.adjuster) !== normalizeAdjusterPersonKey_((DATA.currentUser && DATA.currentUser.name) || '')) return row;
+      if (!cancelled.has(dateStr)) return row;
+      const status = String(row.status || '').trim().toLowerCase();
+      if (status !== 'approved' && status !== 'pending' && !/^waitlist/i.test(status)) return row;
+      const next = Object.assign({}, row);
+      next.status = 'Cancelled';
+      return next;
+    });
+    buildAppIndex();
+    updatePtoCounter();
+    render();
+    renderHistory();
+    saveAdjusterWorkspaceState_();
+    scheduleAdjusterReload_();
+  }
+
+  function init(serverData) {
+    if (bootWatchdog) {
+      clearTimeout(bootWatchdog);
+      bootWatchdog = null;
+    }
+    updateAdjusterMetaFromPayload_(serverData || {});
+    if (serverData.error) { showError(serverData.error); return; }
+
+    DATA = serverData;
+    holidayBidEditState = null;
+    __availabilityCompiledRulesClient = null;
+    buildAppIndex();
+    document.getElementById('displayUser').textContent = DATA.currentUser.name;
+    document.getElementById('displayBucket').textContent = 'Bucket: ' + DATA.currentUser.bucket;
+    document.getElementById('tabHolidayBid').style.display = hasHolidayBidPageAccess_() ? 'inline-block' : 'none';
+    renderRequestLeaveTypeControl_();
+    updatePtoCounter();
+    document.getElementById('minimumDaysBeforeCount').textContent = Math.max(0, Number((DATA && DATA.config && DATA.config.minimumDaysBefore) || 1));
+
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('mainApp').style.display = 'block';
+    setBusy(false);
+
+    setTab(activeTab);
+    render();
+    rebuildAdjusterCommandPalette_();
+    saveAdjusterWorkspaceState_();
+    notifyPortalHost_('ready', { dataVersion: String(CURRENT_DATA_VERSION || '') });
+  }
+
+  function updatePtoCounter() {
+    const currentYear = Number((DATA && DATA.currentCalendarYear) || new Date().getFullYear());
+    const currentUserName = String((DATA && DATA.currentUser && DATA.currentUser.name) || '').trim();
+    const currentUserKey = normalizeAdjusterPersonKey_(currentUserName);
+    const count = asArray((DATA && DATA.requests) || []).reduce((sum, row) => {
+      if (!row) return sum;
+      if (normalizeAdjusterPersonKey_(row.adjuster) !== currentUserKey) return sum;
+      if (String(row.status || '').trim() !== 'Approved') return sum;
+      if (!countsAgainstPtoUsedClient_(row)) return sum;
+      const iso = String(row.dateIso || '').trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+        if (Number(iso.slice(0, 4)) !== currentYear) return sum;
+      } else {
+        const d = new Date(String(row.date || '').trim());
+        if (isNaN(d) || d.getFullYear() !== currentYear) return sum;
+      }
+      return sum + adjusterRequestWeightClient_(row.type);
+    }, 0);
+    if (DATA && DATA.currentUser) DATA.currentUser.myApprovedPtoCurrentYear = count;
+    document.getElementById('ptoUsedCount').textContent = formatHalfStep_(count);
+  }
+
+  function changeMonth(n) {
+    viewDate.setMonth(viewDate.getMonth() + n);
+    render();
+    saveAdjusterWorkspaceState_();
+  }
+
+  function render() {
+    const grid = document.getElementById('calGrid');
+    grid.innerHTML = '';
+    renderRequestWindowBanner_();
+    renderCalendarLegend_();
+
+    const year = viewDate.getFullYear();
+    const month = viewDate.getMonth();
+    document.getElementById('monthTitle').textContent = viewDate.toLocaleString('default', { month: 'long', year: 'numeric' });
+
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+
+    ['Mon','Tue','Wed','Thu','Fri'].forEach(d => grid.innerHTML += `<div class="day-header">${d}</div>`);
+
+    let startDay = firstDay.getDay();
+    if (startDay === 0) startDay = 7;
+    let blanks = startDay - 1;
+    if (blanks >= 5) blanks = 0;
+
+    for (let i = 0; i < blanks; i++) grid.innerHTML += '<div></div>';
+
+    for (let d = 1; d <= lastDay.getDate(); d++) {
+      const dateObj = new Date(year, month, d);
+      if (dateObj.getDay() === 0 || dateObj.getDay() === 6) continue;
+
+      const dateStr = dateObj.toDateString();
+      const requestDateOpen = isDateRequestOpen_(dateObj);
+      const el = document.createElement('div');
+      el.className = 'day';
+      el.innerHTML = `<div class="date-num">${d}</div>`;
+
+      if (APP_INDEX && APP_INDEX.holidaySet.has(dateStr)) {
+        el.classList.add('holiday');
+        const isCompanyHoliday = APP_INDEX.companyHolidaySet && APP_INDEX.companyHolidaySet.has(dateStr);
+        const holidayLabel = isCompanyHoliday ? 'Holiday' : ((APP_INDEX.holidayBidSet && APP_INDEX.holidayBidSet.has(dateStr)) ? 'Holiday Bid' : 'Holiday');
+        el.innerHTML += `<span class="status-badge pending">${holidayLabel}</span>`;
+      } else if (APP_INDEX && APP_INDEX.holidayBidCompletePendingSet && APP_INDEX.holidayBidCompletePendingSet.has(dateStr)) {
+        el.classList.add('holiday', 'disabled');
+        el.innerHTML += '<span class="status-badge pending">Holiday Bid Complete - Pending Final Approvals</span>';
+      } else if (APP_INDEX && APP_INDEX.holidayBidOpenSet && APP_INDEX.holidayBidOpenSet.has(dateStr)) {
+        el.classList.add('holiday');
+        el.innerHTML += '<span class="status-badge pending">Holiday Bid - Open</span>';
+        el.onclick = () => openHolidayBidForDate(dateObj);
+      } else if (APP_INDEX && APP_INDEX.holidayBidNotYetOpenSet && APP_INDEX.holidayBidNotYetOpenSet.has(dateStr)) {
+        el.classList.add('holiday', 'disabled');
+        el.innerHTML += '<span class="status-badge denied">Holiday Bid - Not Yet Open</span>';
+      } else if (APP_INDEX && APP_INDEX.holidayBidBlockedSet && APP_INDEX.holidayBidBlockedSet.has(dateStr)) {
+        el.classList.add('holiday', 'disabled');
+        el.innerHTML += '<span class="status-badge denied">Holiday Bid - Not Yet Open</span>';
+      } else {
+        const myReq = APP_INDEX ? APP_INDEX.myByDateNonCancelled[dateStr] : null;
+
+        if (myReq) {
+          if (myReq.status === 'Approved' || myReq.status === 'Pending' || isDisplayWaitlistedRowClient_(myReq)) {
+            if (isFutureOrToday(dateObj)) {
+              el.onclick = () => toggle(el, dateStr, 'cancel');
+              if (selection.has(dateStr)) el.classList.add('selected-cancel');
+            } else {
+              el.classList.add('disabled');
+              el.innerHTML += '<span class="status-badge past">Past</span>';
+            }
+            if (myReq.status === 'Approved') el.innerHTML += '<span class="status-badge approved">Approved</span>';
+            else el.innerHTML += `<span class="status-badge pending">${escapeHtml_(getAdjusterRequestStatusLabel_(myReq))}</span>`;
+          } else {
+            el.classList.add('disabled');
+            if (isWaitlistedStatusClient_(myReq.status) && !isFutureOrToday(dateObj)) {
+              el.innerHTML += '<span class="status-badge past">Past</span>';
+            } else {
+              const cls = (myReq.status === 'Pending' || /^Waitlist\d+$/i.test(String(myReq.status || ''))) ? 'pending' : 'denied';
+              el.innerHTML += `<span class="status-badge ${cls}">${escapeHtml_(getAdjusterRequestStatusLabel_(myReq))}</span>`;
+            }
+          }
+        } else {
+          if (!requestDateOpen) {
+            selection.delete(dateStr);
+            el.classList.add('disabled');
+            el.innerHTML += '<span class="status-badge denied">Dates Not Yet Open</span>';
+          } else if (!isFutureOrToday(dateObj)) {
+            el.classList.add('disabled');
+            el.innerHTML += '<span class="status-badge past">Past</span>';
+          } else if (!meetsMinimumDaysBefore(dateObj)) {
+            el.classList.add('disabled');
+            el.innerHTML += '<span class="status-badge denied">Minimum notice</span>';
+          } else {
+            const cap = getCapacity(DATA.currentUser.bucket, dateObj);
+            const used = (APP_INDEX && APP_INDEX.heldCountByBucketDate[`${DATA.currentUser.bucket}|${dateStr}`]) || 0;
+            const waitlistedCount = Number(
+              (APP_INDEX && APP_INDEX.waitlistedCountByBucketDate && APP_INDEX.waitlistedCountByBucketDate[`${DATA.currentUser.bucket}|${dateStr}`]) || 0
+            );
+            const left = Number(cap || 0) - Number(used || 0);
+
+            if (left <= 0 || waitlistedCount > 0) {
+              el.onclick = () => toggle(el, dateStr, 'request');
+              if (selection.has(dateStr)) el.classList.add('selected-request');
+              el.innerHTML += '<span class="status-badge denied">Full</span>';
+              if (waitlistedCount > 0) {
+                el.innerHTML += `<span class="status-badge pending">${escapeHtml_(waitlistedCount + ' Waitlisted')}</span>`;
+              }
+            } else {
+              el.onclick = () => toggle(el, dateStr, 'request');
+              if (selection.has(dateStr)) el.classList.add('selected-request');
+
+              const safeCap = Number(cap || 0);
+              const safeLeft = Number(left || 0);
+              const availPct = safeCap > 0 ? Math.max(0, Math.min(100, (safeLeft / safeCap) * 100)) : 0;
+              const visiblePct = safeLeft > 0 ? Math.max(availPct, 8) : 0;
+              let color = 'full';
+              if (safeLeft <= 0 || availPct <= 0.01) color = 'full';
+              else if (availPct >= 99.9) color = 'good';
+              else if (availPct <= 50) color = 'warn';
+              else color = 'good';
+              let availableText = formatHalfStep_(left);
+              if (Math.abs(Number(availableText) - 0.5) < 0.0001) {
+                const bucketDateKey = `${DATA.currentUser.bucket}|${dateStr}`;
+                const halfDayState = (APP_INDEX && APP_INDEX.heldHalfDayStateByBucketDate && APP_INDEX.heldHalfDayStateByBucketDate[bucketDateKey]) || null;
+                const heldRows = (APP_INDEX && APP_INDEX.heldPtoRowsByBucketDate && APP_INDEX.heldPtoRowsByBucketDate[bucketDateKey]) || [];
+                const side = halfDayState
+                  ? inferRemainingHalfDaySideFromState_(halfDayState)
+                  : inferRemainingHalfDaySide_(heldRows);
+                if (side) availableText = `0.5 ${side}`;
+              }
+              el.innerHTML += `
+                <div class="bar-container">
+                  <div class="cap-text"><span>Avail: ${escapeHtml_(availableText)}</span></div>
+                  <div class="bar-bg"><div class="bar-fill ${color}" style="width:${visiblePct}%"></div></div>
+                </div>`;
+            }
+          }
+        }
+      }
+
+      grid.appendChild(el);
+    }
+
+    updateBtn();
+    renderSelectionRail_();
+  }
+
+  function splitTypeSubtype(rawType) {
+    const text = String(rawType || '').trim();
+    if (!text) return { type: '', subtype: '' };
+    const parts = text.split(' - ');
+    return { type: String(parts[0] || '').trim(), subtype: String(parts.slice(1).join(' - ') || '').trim() };
+  }
+
+  function toIsoDate(dateObj) {
+    const d = new Date(dateObj);
+    if (isNaN(d)) return '';
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function getOccurrenceTokens() {
+    return Object.keys(DATA.occurrenceRules || {})
+      .map(type => {
+        const raw = String(type || '').trim();
+        return {
+          raw: raw,
+          norm: occurrenceNormClient_(raw),
+          compact: occurrenceCompactClient_(raw)
+        };
+      })
+      .filter(token => token.norm || token.compact);
+  }
+
+  function getOccurrenceTokenForRecord(record, tokens) {
+    if (!record || countsAgainstPtoUsedClient_(record)) return { match: false, key: '' };
+    const hayNorm = occurrenceNormClient_((record && record.type) || '');
+    const hayCompact = occurrenceCompactClient_((record && record.type) || '');
+    const token = (tokens || []).find(t => {
+      const norm = String((t && t.norm) || '');
+      const compact = String((t && t.compact) || '');
+      if (!norm && !compact) return false;
+      return (norm && hayNorm.includes(norm)) || (compact && hayCompact.includes(compact));
+    });
+    if (!token) return { match: false, key: '' };
+    return { match: true, key: String(token.key || token.raw || token.norm || '') };
+  }
+
+  function isBusinessDayForOccurrence(dateObj, holidayIsoSet) {
+    const d = new Date(dateObj);
+    const day = d.getDay();
+    if (day === 0 || day === 6) return false;
+    return !holidayIsoSet.has(toIsoDate(d));
+  }
+
+  function nextBusinessDayForOccurrence(dateObj, holidayIsoSet) {
+    const d = new Date(dateObj);
+    d.setDate(d.getDate() + 1);
+    while (!isBusinessDayForOccurrence(d, holidayIsoSet)) d.setDate(d.getDate() + 1);
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }
+
+  function getRollingOccurrenceHistoryRange_() {
+    const end = new Date();
+    end.setHours(23, 59, 59, 999);
+    const start = new Date(end.getFullYear(), end.getMonth(), end.getDate());
+    start.setDate(start.getDate() - 364);
+    start.setHours(0, 0, 0, 0);
+    return { start: start, end: end };
+  }
+
+  function buildOccurrenceIndexForMyRows(rows) {
+    const tokens = getOccurrenceTokens();
+    const holidayIsoSet = new Set((DATA.holidays || []).map(h => toIsoDate(new Date(h))).filter(Boolean));
+    const groups = {};
+    const range = getRollingOccurrenceHistoryRange_();
+    const startTs = Number(range.start && range.start.getTime());
+    const endTs = Number(range.end && range.end.getTime());
+
+    rows.forEach((r, idx) => {
+      if (r.status !== 'Approved') return;
+      const d = r.__dateObj || new Date(r.date);
+      if (isNaN(d) || !isBusinessDayForOccurrence(d, holidayIsoSet)) return;
+      const ts = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+      if (!Number.isFinite(ts) || ts < startTs || ts > endTs) return;
+
+      const match = getOccurrenceTokenForRecord(r, tokens);
+      if (!match.match) return;
+      const key = match.key;
+      if (!groups[key]) groups[key] = [];
+      groups[key].push({ idx, date: new Date(d.getFullYear(), d.getMonth(), d.getDate()) });
+    });
+
+    const idxToOccurrence = {};
+    let totalOccurrences = 0;
+    Object.keys(groups).forEach(key => {
+      const list = groups[key].sort((a, b) => a.date - b.date);
+      let occurrence = 0;
+      let prevDate = null;
+      list.forEach(item => {
+        if (!prevDate) {
+          occurrence += 1;
+          totalOccurrences += 1;
+        } else {
+          const expected = nextBusinessDayForOccurrence(prevDate, holidayIsoSet);
+          if (item.date.getTime() !== expected.getTime()) { occurrence += 1; totalOccurrences += 1; }
+        }
+        idxToOccurrence[item.idx] = occurrence;
+        prevDate = item.date;
+      });
+    });
+
+    return { indexByRow: idxToOccurrence, totalOccurrences: totalOccurrences };
+  }
+
+  function renderHistory() {
+    const host = document.getElementById('historyBody');
+    const meta = document.getElementById('historyMeta');
+    const mine = (((APP_INDEX && APP_INDEX.myRequests) || []).filter(r => String((r && r.status) || '').trim() !== 'Cancelled').slice())
+      .sort((a, b) => Number(b.__ts || 0) - Number(a.__ts || 0));
+
+    if (!mine.length) {
+      host.innerHTML = '<div class="empty-state">No requests found yet.</div>';
+      if (meta) meta.textContent = 'Only future approved, pending, or waitlisted requests can be canceled.';
+      clearHistorySelection();
+      return;
+    }
+
+    const occurrenceData = buildOccurrenceIndexForMyRows(mine);
+    if (meta) meta.textContent = `Only future approved, pending, or waitlisted requests can be canceled. Rolling 12mo occurrences in this list: ${occurrenceData.totalOccurrences}`;
+    const validHistoryDates = new Set();
+
+    let html = '<table class="history-table"><thead><tr><th></th><th>Date</th><th>Type</th><th>Status</th><th>Occurrence</th><th>Action</th></tr></thead><tbody>';
+
+    mine.forEach((r, idx) => {
+      const dateObj = r.__dateObj || new Date(r.date);
+      const canCancel = (r.status === 'Approved' || r.status === 'Pending' || isDisplayWaitlistedRowClient_(r)) && isFutureOrToday(dateObj);
+      const dateText = isNaN(dateObj) ? r.date : dateObj.toDateString();
+      if (canCancel) validHistoryDates.add(dateText);
+      const isPastWaitlisted = isWaitlistedStatusClient_(r.status) && !isFutureOrToday(dateObj);
+      const statusClass = r.status === 'Approved'
+        ? 'approved'
+        : ((r.status === 'Pending' || isDisplayWaitlistedRowClient_(r))
+            ? 'pending'
+            : ((r.status === 'Cancelled' || isPastWaitlisted) ? 'past' : 'denied'));
+      const statusText = isPastWaitlisted ? 'Past' : getAdjusterRequestStatusLabel_(r);
+      const occurrenceText = occurrenceData.indexByRow[idx] ? `#${occurrenceData.indexByRow[idx]}` : '—';
+      const checked = canCancel && historyCancelSelection.has(dateText) ? 'checked' : '';
+      const cb = canCancel
+        ? `<input type="checkbox" data-action="history-toggle" data-hcancel="${escapeHtml_(dateText)}" ${checked}>`
+        : '';
+
+      html += `<tr>
+        <td>${cb}</td>
+        <td>${escapeHtml_(dateText)}</td>
+        <td>${escapeHtml_(r.type || 'PTO')}</td>
+        <td><span class="status-badge ${statusClass}">${escapeHtml_(statusText)}</span></td>
+        <td>${escapeHtml_(occurrenceText)}</td>
+        <td>${canCancel ? `<button class="btn-inline-cancel" data-action="history-cancel-single" data-date="${escapeHtml_(dateText)}">Cancel</button>` : '<button class="btn-inline-cancel" disabled>Not cancellable</button>'}</td>
+      </tr>`;
+    });
+
+    html += '</tbody></table>';
+    host.innerHTML = html;
+    Array.from(historyCancelSelection).forEach(d => { if (!validHistoryDates.has(d)) historyCancelSelection.delete(d); });
+    updateHistorySelectionUi();
+  }
+
+  function getOpenHolidayBidPeriods() {
+    const list = Array.isArray(DATA.holidayBidOpenPeriods) ? DATA.holidayBidOpenPeriods.slice() : [];
+    return list.sort((a, b) => new Date(a.startIso) - new Date(b.startIso));
+  }
+
+  function getOpenHolidayBidPeriodByRow_(rowNum) {
+    const target = Number(rowNum || 0);
+    return getOpenHolidayBidPeriods().find(period => Number((period && period.row) || 0) === target) || null;
+  }
+
+  function getOpenHolidayBidPeriodForIso_(dateIso) {
+    const iso = String(dateIso || '').trim();
+    if (!iso) return null;
+    return getOpenHolidayBidPeriods().find(period => iso >= String(period.startIso || '') && iso <= String(period.endIso || '')) || null;
+  }
+
+  function extractHolidayBidPreferenceClient_(typeText) {
+    const text = String(typeText || '');
+    let match = text.match(/\b(?:preference|pref)\s*#?\s*(\d+)\b/i);
+    if (!match) match = text.match(/\bP(?:ref(?:erence)?)?\s*(\d+)\b/i);
+    const pref = match ? Number(match[1]) : NaN;
+    return Number.isFinite(pref) && pref > 0 ? pref : null;
+  }
+
+  function getHolidayBidDisplayEntries_() {
+    const myRows = asArray((APP_INDEX && APP_INDEX.myRequests) || []);
+    return myRows
+      .filter(row => row && /^Holiday Bid\b/i.test(String(row.type || '').trim()))
+      .filter(row => String((row && row.status) || '').trim() !== 'Cancelled')
+      .filter(row => {
+        const dateStr = String((row && row.__dateStr) || ((row && row.__dateObj) ? row.__dateObj.toDateString() : (row && row.date) || '')).trim();
+        return !!(dateStr && APP_INDEX && APP_INDEX.holidayBidSet && APP_INDEX.holidayBidSet.has(dateStr));
+      })
+      .map(row => {
+        const dateIso = String((row && row.dateIso) || toIsoDate((row && row.__dateObj) || row.date) || '').trim();
+        const preference = extractHolidayBidPreferenceClient_(row && row.type);
+        const period = getOpenHolidayBidPeriodForIso_(dateIso);
+        const rawStatus = String((row && row.status) || '').trim();
+        const editable = !!(period && /^(Pending|Waitlist(?:ed)?\d*)$/i.test(rawStatus));
+        const deletable = /^(Pending|Waitlist(?:ed)?\d*)$/i.test(rawStatus);
+        return {
+          key: `${dateIso}|${preference == null ? 'na' : preference}`,
+          dateIso: dateIso,
+          dateText: toDisplayDate(dateIso || ((row && row.date) || '')),
+          preference: preference,
+          preferenceText: preference == null ? 'N/A' : String(preference),
+          statusText: getAdjusterRequestStatusLabel_(row),
+          rawStatus: rawStatus,
+          periodRow: period ? Number(period.row || 0) : 0,
+          periodText: period ? `${period.startText} - ${period.endText}` : 'Outside current open periods',
+          editable: editable,
+          deletable: deletable
+        };
+      })
+      .sort((a, b) => {
+        const aTs = new Date(a.dateIso || '').getTime();
+        const bTs = new Date(b.dateIso || '').getTime();
+        if (Number.isFinite(aTs) && Number.isFinite(bTs) && aTs !== bTs) return aTs - bTs;
+        return Number(a.preference || 999) - Number(b.preference || 999);
+      });
+  }
+
+  function hasHolidayBidPageAccess_() {
+    if (Array.isArray(DATA && DATA.holidayBidOpenPeriods) && DATA.holidayBidOpenPeriods.length) return true;
+    return getHolidayBidDisplayEntries_().length > 0;
+  }
+
+  function startHolidayBidEdit_(entryKey) {
+    const entry = getHolidayBidDisplayEntries_().find(item => item && item.key === entryKey);
+    if (!entry || !entry.editable) return;
+    holidayBidEditState = {
+      key: entry.key,
+      originalDateIso: entry.dateIso,
+      originalPreference: entry.preference,
+      dateIso: entry.dateIso,
+      preference: entry.preference || 1,
+      periodRow: entry.periodRow
+    };
+    renderHolidayBidExistingList();
+  }
+
+  function cancelHolidayBidEdit_() {
+    holidayBidEditState = null;
+    renderHolidayBidExistingList();
+  }
+
+  function updateHolidayBidEditPeriod_(entryKey, periodRow) {
+    if (!holidayBidEditState || holidayBidEditState.key !== entryKey) return;
+    const dateInput = document.querySelector(`[data-hb-edit-field="date"][data-entry-key="${entryKey}"]`);
+    const preferenceInput = document.querySelector(`[data-hb-edit-field="preference"][data-entry-key="${entryKey}"]`);
+    if (dateInput && dateInput.value) holidayBidEditState.dateIso = String(dateInput.value || '').trim();
+    if (preferenceInput && preferenceInput.value) {
+      const nextPreference = Number(preferenceInput.value || 0);
+      if (Number.isFinite(nextPreference) && nextPreference > 0) holidayBidEditState.preference = nextPreference;
+    }
+    const period = getOpenHolidayBidPeriodByRow_(periodRow) || getOpenHolidayBidPeriods()[0] || null;
+    holidayBidEditState.periodRow = period ? Number(period.row || 0) : 0;
+    if (period) {
+      const dateIso = String(holidayBidEditState.dateIso || '').trim();
+      if (!dateIso || dateIso < period.startIso || dateIso > period.endIso) {
+        holidayBidEditState.dateIso = String(period.startIso || '');
+      }
+    }
+    renderHolidayBidExistingList();
+  }
+
+  function renderHolidayBidExistingList() {
+    const metaHost = document.getElementById('holidayBidExistingMeta');
+    const listHost = document.getElementById('holidayBidExistingList');
+    if (!metaHost || !listHost) return;
+    const entries = getHolidayBidDisplayEntries_();
+    if (holidayBidEditState && !entries.some(entry => entry && entry.key === holidayBidEditState.key)) {
+      holidayBidEditState = null;
+    }
+    if (!entries.length) {
+      metaHost.textContent = 'No Holiday Bid requests yet.';
+      listHost.innerHTML = '<div class="empty-state">Submit Holiday Bid dates above and they will appear here.</div>';
+      return;
+    }
+    metaHost.textContent = `${entries.length} Holiday Bid day(s) currently requested.`;
+    listHost.innerHTML = entries.map(entry => {
+      const isEditing = !!(holidayBidEditState && holidayBidEditState.key === entry.key);
+      if (isEditing) {
+        const periods = getOpenHolidayBidPeriods();
+        const selectedPeriod = getOpenHolidayBidPeriodByRow_(holidayBidEditState.periodRow) || getOpenHolidayBidPeriodForIso_(holidayBidEditState.dateIso) || periods[0] || null;
+        const selectedPeriodRow = selectedPeriod ? Number(selectedPeriod.row || 0) : 0;
+        const dateIso = String(holidayBidEditState.dateIso || entry.dateIso || '').trim();
+        const prefValue = Number(holidayBidEditState.preference || entry.preference || 1);
+        return `
+          <div class="holiday-bid-existing-item" data-entry-key="${escapeHtml_(entry.key)}">
+            <div class="holiday-bid-existing-edit">
+              <label>Holiday Bid Period
+                <select data-hb-edit-field="period" data-entry-key="${escapeHtml_(entry.key)}">
+                  ${periods.map(period => `<option value="${Number(period.row || 0)}" ${Number(period.row || 0) === selectedPeriodRow ? 'selected' : ''}>${escapeHtml_(period.startText)} - ${escapeHtml_(period.endText)}</option>`).join('')}
+                </select>
+              </label>
+              <label>Requested Day
+                <input data-hb-edit-field="date" data-entry-key="${escapeHtml_(entry.key)}" type="date" min="${escapeHtml_(selectedPeriod ? selectedPeriod.startIso : '')}" max="${escapeHtml_(selectedPeriod ? selectedPeriod.endIso : '')}" value="${escapeHtml_(dateIso)}">
+              </label>
+              <label>Preference
+                <input data-hb-edit-field="preference" data-entry-key="${escapeHtml_(entry.key)}" type="number" min="1" step="1" value="${Number.isFinite(prefValue) && prefValue > 0 ? prefValue : 1}">
+              </label>
+            </div>
+            <div class="holiday-bid-existing-actions">
+              <button class="btn-inline-cancel" type="button" data-action="holidaybid-cancel-edit" data-entry-key="${escapeHtml_(entry.key)}">Cancel</button>
+              <button class="btn-inline-cancel" type="button" data-action="holidaybid-save-edit" data-entry-key="${escapeHtml_(entry.key)}">Save</button>
+            </div>
+          </div>
+        `;
+      }
+      return `
+        <div class="holiday-bid-existing-item">
+          <div class="holiday-bid-existing-meta">
+            <div><div class="holiday-bid-existing-label">Requested Day</div><div class="holiday-bid-existing-value">${escapeHtml_(entry.dateText)}</div></div>
+            <div><div class="holiday-bid-existing-label">Preference</div><div class="holiday-bid-existing-value">${escapeHtml_(entry.preferenceText)}</div></div>
+            <div><div class="holiday-bid-existing-label">Status</div><div class="holiday-bid-existing-value">${escapeHtml_(entry.statusText)}</div></div>
+            <div><div class="holiday-bid-existing-label">Period</div><div class="holiday-bid-existing-value">${escapeHtml_(entry.periodText)}</div></div>
+          </div>
+          <div class="holiday-bid-existing-actions">
+            <button class="btn-inline-cancel" type="button" data-action="holidaybid-edit-existing" data-entry-key="${escapeHtml_(entry.key)}" ${entry.editable ? '' : 'disabled'}>Edit</button>
+            <button class="btn-inline-cancel" type="button" data-action="holidaybid-delete-existing" data-entry-key="${escapeHtml_(entry.key)}" ${entry.deletable ? '' : 'disabled'}>Delete</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function buildHolidayBidRowMarkup(rowId) {
+    return `
+      <div class="holiday-bid-row" data-row-id="${rowId}">
+        <div class="holiday-bid-row-head">
+          <span>Request Option</span>
+          <button class="btn-inline-cancel" type="button" data-action="holidaybid-remove-row" data-row-id="${rowId}">Remove</button>
+        </div>
+        <div class="holiday-bid-grid">
+          <label>Holiday Bid Period
+            <select data-f="period"></select>
+          </label>
+          <label>Preference
+            <input data-f="preference" type="number" min="1" step="1" value="1">
+          </label>
+          <label>Start Date
+            <input data-f="start" type="date">
+          </label>
+          <label>End Date (optional)
+            <input data-f="end" type="date">
+          </label>
+        </div>
+      </div>`;
+  }
+
+  function getHolidayBidRowEl(rowId) {
+    return document.querySelector(`.holiday-bid-row[data-row-id="${rowId}"]`);
+  }
+
+  function applyHolidayBidRowPeriodBounds(rowId, defaultDateObj) {
+    const periods = getOpenHolidayBidPeriods();
+    const rowEl = getHolidayBidRowEl(rowId);
+    if (!rowEl || !periods.length) return;
+    const periodSel = rowEl.querySelector('[data-f="period"]');
+    const startInput = rowEl.querySelector('[data-f="start"]');
+    const endInput = rowEl.querySelector('[data-f="end"]');
+    const rowVal = Number(periodSel.value);
+    const p = periods.find(x => Number(x.row) === rowVal) || periods[0];
+    if (!p) return;
+
+    if (!periodSel.value) periodSel.value = String(p.row);
+    startInput.min = p.startIso;
+    startInput.max = p.endIso;
+    endInput.min = p.startIso;
+    endInput.max = p.endIso;
+
+    if (defaultDateObj && !isNaN(defaultDateObj)) {
+      const iso = toIsoDate(defaultDateObj);
+      startInput.value = iso;
+      endInput.value = iso;
+      return;
+    }
+    if (!startInput.value || startInput.value < p.startIso || startInput.value > p.endIso) startInput.value = p.startIso;
+    if (endInput.value && (endInput.value < p.startIso || endInput.value > p.endIso)) endInput.value = '';
+  }
+
+  function addHolidayBidRow(defaultDateObj) {
+    const periods = getOpenHolidayBidPeriods();
+    if (!periods.length) return;
+    const rowId = `hbr-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    const rowsHost = document.getElementById('holidayBidRows');
+    rowsHost.insertAdjacentHTML('beforeend', buildHolidayBidRowMarkup(rowId));
+    const rowEl = getHolidayBidRowEl(rowId);
+    const periodSel = rowEl.querySelector('[data-f="period"]');
+    periods.forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = String(p.row);
+      opt.textContent = `${p.startText} - ${p.endText}`;
+      periodSel.appendChild(opt);
+    });
+    periodSel.addEventListener('change', () => applyHolidayBidRowPeriodBounds(rowId));
+    applyHolidayBidRowPeriodBounds(rowId, defaultDateObj);
+  }
+
+  function removeHolidayBidRow(rowId) {
+    const rows = document.querySelectorAll('.holiday-bid-row');
+    if (rows.length <= 1) return;
+    const rowEl = getHolidayBidRowEl(rowId);
+    if (rowEl) rowEl.remove();
+  }
+
+  function renderHolidayBidView(defaultDateObj) {
+    const periods = getOpenHolidayBidPeriods();
+    const rowsHost = document.getElementById('holidayBidRows');
+    const listHost = document.getElementById('holidayBidPeriodsList');
+    rowsHost.innerHTML = '';
+
+    if (!periods.length) {
+      listHost.textContent = 'No open holiday bids right now.';
+      renderHolidayBidExistingList();
+      return;
+    }
+
+    listHost.textContent = periods.map(p => `${p.startText} - ${p.endText}`).join(' | ');
+    addHolidayBidRow(defaultDateObj);
+    renderHolidayBidExistingList();
+  }
+
+  function onHolidayBidPeriodChange() {
+    const rows = document.querySelectorAll('.holiday-bid-row');
+    rows.forEach(rowEl => applyHolidayBidRowPeriodBounds(rowEl.getAttribute('data-row-id')));
+  }
+
+  function openHolidayBidForDate(dateObj) {
+    setTab('holidaybid');
+    renderHolidayBidView(dateObj);
+  }
+
+  function saveHolidayBidEdit_(entryKey) {
+    if (!holidayBidEditState || holidayBidEditState.key !== entryKey) return;
+    const dateInput = document.querySelector(`[data-hb-edit-field="date"][data-entry-key="${entryKey}"]`);
+    const preferenceInput = document.querySelector(`[data-hb-edit-field="preference"][data-entry-key="${entryKey}"]`);
+    const periodInput = document.querySelector(`[data-hb-edit-field="period"][data-entry-key="${entryKey}"]`);
+    const dateIso = String((dateInput && dateInput.value) || '').trim();
+    const preference = Number((preferenceInput && preferenceInput.value) || 0);
+    const periodRow = Number((periodInput && periodInput.value) || 0);
+    const selectedPeriod = getOpenHolidayBidPeriodByRow_(periodRow);
+    if (!dateIso) { showNotice('Choose a requested day before saving.'); return; }
+    if (!Number.isFinite(preference) || preference <= 0) { showNotice('Preference must be a positive number.'); return; }
+    if (selectedPeriod && (dateIso < selectedPeriod.startIso || dateIso > selectedPeriod.endIso)) {
+      showNotice('Requested day must stay inside the selected Holiday Bid period.');
+      return;
+    }
+
+    setBusy(true, 'Currently working, please do not close or work may be lost.', true);
+    google.script.run
+      .withSuccessHandler(() => {
+        setBusy(false);
+        holidayBidEditState = null;
+        showNotice('Holiday Bid request updated.');
+        loadData();
+      })
+      .withFailureHandler((e) => {
+        setBusy(false);
+        fail(e);
+      })
+      .editHolidayBidRequest({
+        originalDateIso: holidayBidEditState.originalDateIso,
+        originalPreference: holidayBidEditState.originalPreference,
+        dateIso: dateIso,
+        preference: preference
+      });
+  }
+
+  async function deleteHolidayBidRequest_(entryKey) {
+    const entry = getHolidayBidDisplayEntries_().find(item => item && item.key === entryKey);
+    if (!entry || !entry.deletable) return;
+    const ok = await showConfirm(`Delete Holiday Bid request for ${entry.dateText}?`);
+    if (!ok) return;
+    setBusy(true, 'Currently working, please do not close or work may be lost.', true);
+    google.script.run
+      .withSuccessHandler(() => {
+        setBusy(false);
+        if (holidayBidEditState && holidayBidEditState.key === entryKey) holidayBidEditState = null;
+        showNotice('Holiday Bid request deleted.');
+        loadData();
+      })
+      .withFailureHandler((e) => {
+        setBusy(false);
+        fail(e);
+      })
+      .deleteHolidayBidRequest({
+        dateIso: entry.dateIso,
+        preference: entry.preference
+      });
+  }
+
+  function submitHolidayBidFromForm() {
+    let payloads = [];
+    try {
+      const rowEls = Array.from(document.querySelectorAll('.holiday-bid-row'));
+      payloads = rowEls.map((rowEl, idx) => {
+        const periodRow = Number((rowEl.querySelector('[data-f="period"]') || {}).value || 0);
+        const preference = Number((rowEl.querySelector('[data-f="preference"]') || {}).value || 0);
+        const startDate = String((rowEl.querySelector('[data-f="start"]') || {}).value || '');
+        const endRaw = String((rowEl.querySelector('[data-f="end"]') || {}).value || '');
+        if (!periodRow || !startDate || !preference) throw new Error(`Option ${idx + 1}: period, start date, and preference are required.`);
+        return {
+          periodRow: periodRow,
+          preference: preference,
+          startDate: startDate,
+          endDate: endRaw || startDate
+        };
+      });
+    } catch (e) {
+      showNotice((e && e.message) || e);
+      return;
+    }
+    if (!payloads.length) { showNotice('Add at least one Holiday Bid option.'); return; }
+
+    const btn = document.getElementById('holidayBidSubmitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Submitting...';
+    setBusy(true, 'Currently working, please do not close or work may be lost.', true);
+    google.script.run
+      .withSuccessHandler((res) => {
+        setBusy(false);
+        btn.disabled = false;
+        btn.textContent = 'Submit All Holiday Bid Requests';
+        const created = Number((res && res.created) || 0);
+        const skipped = Array.isArray(res && res.skippedDates) ? res.skippedDates.length : 0;
+        const rejected = Array.isArray(res && res.rejectedRows) ? res.rejectedRows : [];
+        if (!created) {
+          const reasons = rejected.map(r => `Option ${r.row}: ${r.reason}`).join('\n');
+          showNotice(`No Holiday Bid requests were submitted.\n${reasons || ''}`.trim());
+          return;
+        }
+        const rejectedText = rejected.length ? `\nRejected options: ${rejected.length}` : '';
+        const skippedText = skipped ? `\nSkipped dates: ${skipped}` : '';
+        showNotice(`Submitted ${created} Holiday Bid day(s) for Holiday Bid Admin review.${skippedText}${rejectedText}`);
+        loadData();
+      })
+      .withFailureHandler((e) => {
+        setBusy(false);
+        btn.disabled = false;
+        btn.textContent = 'Submit All Holiday Bid Requests';
+        fail(e);
+      })
+      .submitHolidayBidRequests(payloads);
+  }
+
+
+  async function cancelSingle(dateStr) {
+    const ok = await showConfirm('Cancel request for ' + dateStr + '?');
+    if (!ok) return;
+    setBusy(true, 'Currently working, please do not close or work may be lost.', true);
+    google.script.run
+      .withSuccessHandler(() => {
+        setBusy(false);
+        showNotice('Selected requests cancelled');
+        loadData();
+      })
+      .withFailureHandler((e) => { setBusy(false); fail(e); })
+      .cancelRequests({ dates: [dateStr] });
+  }
+
+  function toggleHistorySelection(dateStr, checked) {
+    const d = String(dateStr || '').trim();
+    if (!d) return;
+    if (checked) historyCancelSelection.add(d);
+    else historyCancelSelection.delete(d);
+    updateHistorySelectionUi();
+  }
+
+  function updateHistorySelectionUi() {
+    const btn = document.getElementById('btnHistoryCancelSelected');
+    const label = document.getElementById('historySelCount');
+    const n = historyCancelSelection.size;
+    if (label) label.textContent = `${n} selected`;
+    if (btn) btn.disabled = n === 0;
+  }
+
+  function clearHistorySelection() {
+    historyCancelSelection.clear();
+    updateHistorySelectionUi();
+    const boxes = document.querySelectorAll('input[data-hcancel]');
+    boxes.forEach(b => { b.checked = false; });
+  }
+
+  function selectAllHistoryCancellable() {
+    const boxes = document.querySelectorAll('input[data-hcancel]');
+    historyCancelSelection.clear();
+    boxes.forEach(b => {
+      const d = String(b.getAttribute('data-hcancel') || '').trim();
+      if (!d) return;
+      b.checked = true;
+      historyCancelSelection.add(d);
+    });
+    updateHistorySelectionUi();
+  }
+
+  async function cancelHistorySelected() {
+    const dates = Array.from(historyCancelSelection);
+    if (!dates.length) return;
+    const ok = await showConfirm(`Cancel ${dates.length} selected request(s)?`);
+    if (!ok) return;
+    setBusy(true, 'Currently working, please do not close or work may be lost.', true);
+    google.script.run
+      .withSuccessHandler(() => {
+        setBusy(false);
+        showNotice('Selected requests cancelled');
+        historyCancelSelection.clear();
+        loadData();
+      })
+      .withFailureHandler((e) => { setBusy(false); fail(e); })
+      .cancelRequests({ dates: dates });
+  }
+
+  function getCapacity(bucket, d) {
+    const byBucket = APP_INDEX && APP_INDEX.capacityByBucket ? APP_INDEX.capacityByBucket[bucket] : null;
+    if (!byBucket) return 0;
+    let val = Number(byBucket.defaultVal || 0);
+    const dayName = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()];
+    if (Object.prototype.hasOwnProperty.call(byBucket.weekday, dayName)) val = Number(byBucket.weekday[dayName] || 0);
+    const dateKey = d.toDateString();
+    if (Object.prototype.hasOwnProperty.call(byBucket.date, dateKey)) val = Number(byBucket.date[dateKey] || 0);
+    return val;
+  }
+
+  function setSelectionMode(mode) {
+    const nextMode = mode === 'cancel' ? 'cancel' : 'request';
+    if (nextMode === selectionMode) {
+      updateBtn();
+      return;
+    }
+    if (selection.size > 0) {
+      const ok = window.confirm('Switching modes clears your current day selections. Continue?');
+      if (!ok) return;
+      selection.clear();
+    }
+    selectionMode = nextMode;
+    render();
+    saveAdjusterWorkspaceState_();
+  }
+
+  function toggle(el, dateStr, requiredMode) {
+    const mode = requiredMode === 'cancel' ? 'cancel' : 'request';
+    if (selectionMode !== mode) {
+      showNotice(
+        mode === 'cancel'
+          ? 'Switch to Cancel mode to select existing requests.'
+          : 'Switch to Request mode to select request dates.'
+      );
+      return;
+    }
+    if (selection.has(dateStr)) {
+      selection.delete(dateStr);
+      el.classList.remove(mode === 'request' ? 'selected-request' : 'selected-cancel');
+    } else {
+      selection.add(dateStr);
+      el.classList.add(mode === 'request' ? 'selected-request' : 'selected-cancel');
+    }
+    updateBtn();
+  }
+
+  function updateBtn() {
+    const requestBtn = document.getElementById('submitRequestBtn');
+    const cancelBtn = document.getElementById('cancelSelectedBtn');
+    const count = selection.size;
+    const leaveTypeSel = document.getElementById('requestLeaveType');
+    const durationSel = document.getElementById('requestDuration');
+    const sideSel = document.getElementById('requestHalfSide');
+    const extraLeaveOptions = getAdjusterExtraLeaveOptions_();
+    const duration = String((durationSel || {}).value || 'full');
+    const side = String((sideSel || {}).value || '').trim().toUpperCase();
+    const halfSideReady = duration !== 'half' || side === 'AM' || side === 'PM';
+
+    const reqModeBtn = document.getElementById('modeRequestBtn');
+    const cancelModeBtn = document.getElementById('modeCancelBtn');
+    if (reqModeBtn) reqModeBtn.classList.toggle('active', selectionMode === 'request');
+    if (cancelModeBtn) cancelModeBtn.classList.toggle('active', selectionMode === 'cancel');
+
+    const legend = document.getElementById('modeLegend');
+    if (legend) {
+      legend.textContent = selectionMode === 'cancel'
+        ? 'Cancel mode: click approved, pending, or waitlisted days to cancel.'
+        : (extraLeaveOptions.length
+            ? 'Request mode: click available or full days to request PTO or configured leave types (full days submit as waitlist unless auto-approved).'
+            : 'Request mode: click available or full days to request PTO (full days submit as waitlist).');
+    }
+    const selCount = document.getElementById('selCount');
+    if (selCount) selCount.innerText = `${count} selected (${selectionMode === 'cancel' ? 'Cancel mode' : 'Request mode'})`;
+
+    if (leaveTypeSel) leaveTypeSel.disabled = !extraLeaveOptions.length || selectionMode !== 'request' || actionInFlight;
+    if (durationSel) durationSel.disabled = selectionMode !== 'request' || actionInFlight;
+    if (sideSel) sideSel.disabled = selectionMode !== 'request' || duration !== 'half' || actionInFlight;
+
+    if (requestBtn) {
+      const enableRequest = selectionMode === 'request' && count > 0 && halfSideReady && !actionInFlight;
+      requestBtn.className = enableRequest ? 'btn-submit' : 'btn-disabled';
+      requestBtn.textContent = 'Submit Request';
+      requestBtn.disabled = !enableRequest;
+    }
+    if (cancelBtn) {
+      const enableCancel = selectionMode === 'cancel' && count > 0 && !actionInFlight;
+      cancelBtn.className = enableCancel ? 'btn-cancel' : 'btn-disabled';
+      cancelBtn.textContent = 'Cancel Selected';
+      cancelBtn.disabled = !enableCancel;
+    }
+    renderSelectionRail_();
+  }
+
+  function processRequestAction() {
+    if (actionInFlight) return;
+    if (selectionMode !== 'request') {
+      showNotice('Switch to Request mode before submitting new requests.');
+      return;
+    }
+    const dates = Array.from(selection);
+    if (!dates.length) {
+      showNotice('Select at least one date to request.');
+      return;
+    }
+    const cutoffIso = getNoRequestsAfterIso_();
+    if (cutoffIso) {
+      const blocked = dates.filter(ds => toIsoDate(new Date(ds)) > cutoffIso);
+      if (blocked.length) {
+        showNotice(`Dates Not Yet Open. Requests are currently limited through ${cutoffIso}.`);
+        return;
+      }
+    }
+    if (APP_INDEX) {
+      const blockedHolidayBid = dates.filter(ds => {
+        const key = new Date(ds).toDateString();
+        if (!key || key === 'Invalid Date') return false;
+        return (
+          (APP_INDEX.holidayBidNotYetOpenSet && APP_INDEX.holidayBidNotYetOpenSet.has(key)) ||
+          (APP_INDEX.holidayBidCompletePendingSet && APP_INDEX.holidayBidCompletePendingSet.has(key)) ||
+          (APP_INDEX.holidayBidBlockedSet && APP_INDEX.holidayBidBlockedSet.has(key))
+        );
+      });
+      if (blockedHolidayBid.length) {
+        showNotice('One or more selected dates are part of Holiday Bid and are not open for standard requests.');
+        return;
+      }
+    }
+    const duration = String((document.getElementById('requestDuration') || {}).value || 'full');
+    const halfDaySide = String((document.getElementById('requestHalfSide') || {}).value || '').trim().toUpperCase();
+    const leaveType = getSelectedRequestLeaveType_();
+    if (duration === 'half' && halfDaySide !== 'AM' && halfDaySide !== 'PM') {
+      showNotice('Select AM or PM for half-day requests.');
+      return;
+    }
+    beginActionState();
+    google.script.run
+      .withSuccessHandler((res) => done(res, 'request', {
+        dates: dates.slice(),
+        leaveType: leaveType,
+        duration: duration,
+        halfDaySide: halfDaySide
+      }))
+      .withFailureHandler(fail)
+      .submitRequest({
+        dates: dates,
+        leaveType: leaveType,
+        duration: duration,
+        halfDaySide: halfDaySide
+      });
+  }
+
+  function processCancelAction() {
+    if (actionInFlight) return;
+    if (selectionMode !== 'cancel') {
+      showNotice('Switch to Cancel mode before canceling requests.');
+      return;
+    }
+    const dates = Array.from(selection);
+    if (!dates.length) {
+      showNotice('Select at least one request date to cancel.');
+      return;
+    }
+    beginActionState();
+    google.script.run
+      .withSuccessHandler((res) => done(res, 'cancel', { dates: dates.slice() }))
+      .withFailureHandler(fail)
+      .cancelRequests({ dates: dates });
+  }
+
+  function buildRequestOutcomeNotice_(results) {
+    const rows = Array.isArray(results) ? results : [];
+    if (!rows.length) return 'Request submitted.';
+    let approved = 0;
+    const approvedDates = [];
+    let pendingReview = 0;
+    let waitlisted = 0;
+    let denied = 0;
+    let other = 0;
+    const toDisplayDate = function(value) {
+      const raw = String(value || '').trim();
+      if (!raw) return '';
+      const d = new Date(raw);
+      if (!isNaN(d)) return `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`;
+      return raw;
+    };
+    rows.forEach(r => {
+      const status = String((r && r.status) || '').trim();
+      if (!status) return;
+      if (/^approved$/i.test(status)) {
+        approved++;
+        approvedDates.push(toDisplayDate(r && r.date));
+        return;
+      }
+      if (/^pending$/i.test(status)) { pendingReview++; return; }
+      if (/^waitlist(?:ed)?\d*$/i.test(status)) { waitlisted++; return; }
+      if (/^denied$/i.test(status)) { denied++; return; }
+      other++;
+    });
+
+    if (rows.length === 1) {
+      if (approved === 1) return 'Request approved. Submit in Rippling.';
+      if (pendingReview === 1) return 'Request sent to WFM for review.';
+      if (waitlisted === 1) return 'Request waitlisted.';
+      if (denied === 1) return 'Request denied.';
+      return 'Request submitted.';
+    }
+
+    const countLabel = (value, singular, plural) => `${value} ${value === 1 ? singular : plural}`;
+    const approvedDateText = Array.from(new Set(approvedDates.filter(Boolean))).join(', ') || 'selected dates';
+    const parts = [];
+    if (approved > 0) parts.push(`${countLabel(approved, 'approved', 'approved')} for ${approvedDateText}`);
+    if (pendingReview > 0) parts.push(`${countLabel(pendingReview, 'sent', 'sent')} to WFM for review`);
+    if (waitlisted > 0) parts.push(`${countLabel(waitlisted, 'waitlisted', 'waitlisted')}`);
+    if (denied > 0) parts.push(`${countLabel(denied, 'denied', 'denied')}`);
+    if (other > 0) parts.push(`${countLabel(other, 'submitted', 'submitted')}`);
+    if (!parts.length) return `Requests submitted (${rows.length}).`;
+    return 'Requests submitted: ' + parts.join(', ') + '.' + (approved > 0 ? ' Submit approved dates in Rippling.' : '');
+  }
+
+  function done(res, mode, context) {
+    finishActionState();
+    if (res && res.blocked && res.message) {
+      showNotice(res.message);
+    } else {
+      if (mode === 'request' && res && Array.isArray(res.results)) {
+        showNotice(buildRequestOutcomeNotice_(res.results));
+      } else {
+        showNotice(mode === 'cancel' ? 'Selected requests cancelled' : 'Requests submitted');
+      }
+    }
+    selection.clear();
+    if (mode === 'request') {
+      const ctx = (context && typeof context === 'object') ? context : {};
+      applyLocalSubmitResult_(res, ctx.dates, ctx.leaveType, ctx.duration, ctx.halfDaySide);
+      return;
+    }
+    if (mode === 'cancel') {
+      const ctx = (context && typeof context === 'object') ? context : {};
+      applyLocalCancelResult_(res, ctx.dates);
+      return;
+    }
+    scheduleAdjusterReload_();
+  }
+
+  function fail(e) {
+    finishActionState();
+    const msg = (e && e.message ? e.message : e);
+    if (String(msg || '').includes('Unable to review any PTO requests at this time, please see your manager.')) {
+      showNotice('Unable to review any PTO requests at this time, please see your manager.');
+    } else {
+      showNotice('Error: ' + msg);
+    }
+  }
+</script>
+</body>
+</html>
